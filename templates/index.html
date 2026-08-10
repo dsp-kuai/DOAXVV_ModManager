@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOAXVV CC Mod Manager</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<!-- First-Run Setup Modal (blocks until CC directory is set) -->
+<div class="firstrun-modal" id="firstrun-modal" style="display:none;">
+    <div class="firstrun-content">
+        <div class="firstrun-header">
+            <span class="firstrun-title">👋 欢迎使用 DOAXVV CC Mod Manager</span>
+        </div>
+        <div class="firstrun-body">
+            <p class="firstrun-desc">
+                首次使用需要先指定 <strong>CostumeCustomizer</strong> 目录的位置。
+                <br>该目录通常包含 <code>Common.ini</code> 和 <code>settings.json</code> 文件。
+            </p>
+            <div class="firstrun-current">
+                当前检测状态：
+                {% if cc_dir %}
+                <span class="status-ok">✓ 已配置: {{ cc_dir }}</span>
+                {% else %}
+                <span class="status-fail">✗ 未检测到 CC 目录</span>
+                {% endif %}
+            </div>
+
+            <div class="firstrun-actions">
+                <button class="btn btn-primary" id="btn-firstrun-browse">📁 浏览选择目录...</button>
+                <button class="btn btn-secondary" id="btn-firstrun-autodetect">🔍 自动检测</button>
+            </div>
+
+            <div class="firstrun-manual">
+                <details>
+                    <summary>或手动输入路径</summary>
+                    <div class="firstrun-manual-row">
+                        <input type="text" id="firstrun-manual-path" placeholder="如: I:\DOAX-VenusVacation\Mods\Costumes\CostumeCustomizer" class="firstrun-manual-input">
+                        <button class="btn btn-secondary btn-sm" id="btn-firstrun-validate">验证</button>
+                        <button class="btn btn-primary btn-sm" id="btn-firstrun-save">保存</button>
+                    </div>
+                    <div class="firstrun-manual-status" id="firstrun-manual-status"></div>
+                </details>
+            </div>
+
+            <div class="firstrun-tip">
+                <strong>提示:</strong> 路径会保存在 <code id="firstrun-config-path">%APPDATA%\DOAXVV_ModManager\config.json</code>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Settings Modal (CC directory management) -->
+<div class="settings-modal" id="settings-modal" style="display:none;">
+    <div class="settings-content">
+        <div class="settings-header">
+            <span class="settings-title">⚙ 应用设置</span>
+            <button class="settings-close" onclick="closeSettingsModal()">✕</button>
+        </div>
+        <div class="settings-body">
+            <div class="settings-section">
+                <div class="settings-section-title">CC 目录位置</div>
+                <div class="settings-cc-row">
+                    <input type="text" id="settings-cc-path" readonly class="settings-cc-input">
+                    <button class="btn btn-primary btn-sm" id="btn-settings-browse">📁 浏览...</button>
+                    <button class="btn btn-secondary btn-sm" id="btn-settings-autodetect">🔍 自动检测</button>
+                </div>
+                <div class="settings-cc-status" id="settings-cc-status"></div>
+            </div>
+
+            <div class="settings-section">
+                <div class="settings-section-title">手动输入路径</div>
+                <div class="settings-manual-row">
+                    <input type="text" id="settings-manual-path" placeholder="输入 CostumeCustomizer 路径..." class="settings-manual-input">
+                    <button class="btn btn-secondary btn-sm" id="btn-settings-validate">验证</button>
+                    <button class="btn btn-primary btn-sm" id="btn-settings-save">保存</button>
+                </div>
+                <div class="settings-manual-status" id="settings-manual-status"></div>
+            </div>
+
+            <div class="settings-section">
+                <div class="settings-section-title">危险操作</div>
+                <button class="btn btn-danger btn-sm" id="btn-settings-clear">清除保存的目录</button>
+                <p class="settings-tip">清除后将再次进入首次启动向导</p>
+            </div>
+
+            <div class="settings-section">
+                <div class="settings-tip">
+                    <strong>应用配置文件位置:</strong>
+                    <code id="settings-config-path">—</code>
+                </div>
+            </div>
+        </div>
+        <div class="settings-footer">
+            <button class="btn btn-secondary" onclick="closeSettingsModal()">关闭</button>
+        </div>
+    </div>
+</div>
+
+<div id="app">
+    <!-- Desktop mode banner (visible only when pywebview is detected) -->
+    <div class="desktop-banner" id="desktop-banner" style="display:none;">
+        <span class="desktop-banner-icon">🖥️</span>
+        <span class="desktop-banner-text">
+            <strong>桌面模式</strong> — 原生窗口运行，可使用系统原生文件夹选择对话框
+        </span>
+        <span class="desktop-banner-version" id="desktop-banner-version"></span>
+    </div>
+
+    <!-- Header -->
+    <header class="app-header">
+        <div class="header-left">
+            <h1 class="app-title">DOAXVV CC Mod Manager</h1>
+            <span class="cc-path" id="cc-path">{{ cc_dir }}</span>
+        </div>
+        <div class="header-stats" id="header-stats">
+            <div class="stat-item"><span class="stat-val" id="stat-total">—</span><span class="stat-label">槽位</span></div>
+            <div class="stat-item"><span class="stat-val installed" id="stat-installed">—</span><span class="stat-label">已安装</span></div>
+            <div class="stat-item"><span class="stat-val empty" id="stat-empty">—</span><span class="stat-label">空闲</span></div>
+            <div class="stat-item"><span class="stat-val" id="stat-size">—</span><span class="stat-label">GB</span></div>
+        </div>
+        <div class="header-actions">
+            <div class="hotswap-status" id="hotswap-status" title="HotSwap 状态">
+                <span class="hotswap-dot" id="hotswap-dot"></span>
+                <span class="hotswap-text" id="hotswap-text">HotSwap</span>
+            </div>
+            <button class="btn btn-warning" id="btn-phantom-remap" title="将 HotSwap.ini 按键重映射为幽灵扫描码 (不冲突物理键)" style="display:none;">幽灵重映射</button>
+            <button class="btn btn-secondary" id="btn-hotswap-expand" title="扩展 HotSwap.ini 到 720 槽位" style="display:none;">扩展热换</button>
+            <button class="btn btn-primary" id="btn-install" title="安装新模组到槽位">📦 安装</button>
+            <button class="btn btn-accent" id="btn-mixmatch" title="打开混搭预设面板">🎨 混搭</button>
+            <button class="btn btn-secondary" id="btn-settings" title="应用设置（CC 目录等）">⚙ 设置</button>
+            <button class="btn btn-warning" id="btn-fix-paths" title="修复 settings.json 路径">修复路径</button>
+            <button class="btn btn-secondary" id="btn-duplicates" title="检查是否有重复安装的模组">重复检查</button>
+            <button class="btn btn-secondary" id="btn-rescan" title="重新扫描所有槽位">重新扫描</button>
+        </div>
+    </header>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+        <div class="search-box">
+            <input type="search" id="search-input" placeholder="搜索模组名称或槽位号..." autocomplete="off">
+        </div>
+        <div class="filters">
+            <select id="filter-status" class="filter-select">
+                <option value="all">全部状态</option>
+                <option value="installed">已安装</option>
+                <option value="empty">空闲</option>
+                <option value="duplicates">仅重复</option>
+            </select>
+            <select id="filter-body" class="filter-select">
+                <option value="all">全部体型</option>
+                <option value="common">Common</option>
+                <option value="honoka">Honoka</option>
+                <option value="marie">Marie</option>
+            </select>
+            <span class="result-count" id="result-count">—</span>
+        </div>
+    </div>
+
+    <!-- Main content -->
+    <div class="main-content" id="main-content">
+        <!-- Slot grid -->
+        <div class="slot-grid-container">
+            <div class="loading-overlay" id="loading-overlay">
+                <div class="spinner"></div>
+                <p class="loading-text">正在扫描 CC 目录...</p>
+                <p class="loading-sub" id="loading-sub">这可能需要几秒钟</p>
+            </div>
+            <div class="slot-grid" id="slot-grid"></div>
+        </div>
+
+        <!-- Resizable splitter between grid and detail panel -->
+        <div class="splitter"
+             id="splitter"
+             role="separator"
+             aria-orientation="vertical"
+             aria-label="详情面板宽度调节"
+             aria-controls="detail-panel"
+             tabindex="0"
+             title="拖动调节详情面板宽度（← → 键盘调节，双击复位）">
+        </div>
+
+        <!-- Detail panel -->
+        <aside class="detail-panel" id="detail-panel" aria-label="模组详情">
+            <div class="detail-empty">
+                <div class="detail-empty-icon">📋</div>
+                <p>点击左侧槽位查看详情</p>
+            </div>
+        </aside>
+    </div>
+</div>
+
+<!-- Mix-and-Match Panel (floating, slide-in from right) -->
+<div class="mixmatch-panel" id="mixmatch-panel" style="display:none;">
+    <div class="mixmatch-header">
+        <span class="mixmatch-title">🎨 混搭预设</span>
+        <div class="mixmatch-header-actions">
+            <button class="btn btn-primary btn-sm" id="btn-new-mix">+ 新建混搭</button>
+            <button class="mixmatch-close" onclick="toggleMixPanel()">✕</button>
+        </div>
+    </div>
+    <div class="mixmatch-body" id="mixmatch-body">
+        <p style="color:var(--text-muted);text-align:center;padding:20px;">暂无混搭预设，点击「新建混搭」创建</p>
+    </div>
+</div>
+
+<!-- Mix Builder Modal (component-based) -->
+<div class="mix-builder-modal" id="mix-builder-modal" style="display:none;">
+    <div class="mix-builder-content">
+        <div class="mix-builder-header">
+            <span class="mix-builder-title">构建混搭</span>
+            <button class="mix-builder-close" onclick="closeMixBuilder()">✕</button>
+        </div>
+        <div class="mix-builder-body">
+            <div class="mix-builder-form">
+                <div class="mix-form-row">
+                    <input type="text" id="mix-name" placeholder="混搭名称 (如: 夏日混搭)" class="mix-input">
+                    <select id="mix-body-type" class="filter-select" style="flex:0 0 120px;">
+                        <option value="1">Common 体型</option>
+                        <option value="2">Honoka 体型</option>
+                        <option value="3">Marie 体型</option>
+                    </select>
+                </div>
+                <div class="mix-form-row">
+                    <input type="text" id="mix-note" placeholder="备注 (可选)" class="mix-input" style="flex:1;">
+                </div>
+            </div>
+
+            <!-- Quick-add bar: assign current slot to a category -->
+            <div class="mix-quickadd" id="mix-quickadd" style="display:none;">
+                <span class="mix-quickadd-label">快速添加</span>
+                <span class="mix-quickadd-slot" id="mix-quickadd-slot"></span>
+                <select id="mix-quickadd-cat" class="filter-select"></select>
+                <button class="btn btn-primary btn-sm" onclick="quickAddToComponent()">添加到组件</button>
+            </div>
+
+            <div class="mix-components-section">
+                <div class="mix-items-title">服装组件 — 每个组件可选不同模组</div>
+                <div class="mix-components-list" id="mix-components-list"></div>
+            </div>
+
+            <div class="mix-screenshot-section">
+                <div class="mix-items-title">截图参考</div>
+                <div class="mix-screenshot-area" id="mix-screenshot-area">
+                    <div class="mix-screenshot-placeholder" id="mix-screenshot-placeholder">
+                        📷 点击上传游戏截图<br><span>方便查看混搭效果</span>
+                    </div>
+                    <img id="mix-screenshot-preview" style="display:none;" onclick="document.getElementById('mix-screenshot-input').click()">
+                </div>
+                <input type="file" id="mix-screenshot-input" accept="image/*" style="display:none;">
+            </div>
+        </div>
+        <div class="mix-builder-footer">
+            <button class="btn btn-secondary" onclick="closeMixBuilder()">取消</button>
+            <button class="btn btn-primary" id="btn-save-mix">保存混搭</button>
+        </div>
+    </div>
+</div>
+
+<!-- Duplicate Badge (tiny exclamation icon) -->
+<div class="dup-badge-icon" id="dup-badge-icon" style="display:none;" onclick="toggleDupPopover(event)">
+    <span class="dup-badge-exclamation">!</span>
+    <span class="dup-badge-count" id="dup-badge-count"></span>
+</div>
+
+<!-- Duplicate Popover (expands from badge) -->
+<div class="dup-popover" id="dup-popover" style="display:none;">
+    <div class="dup-popover-header">
+        <span class="dup-popover-title">⚠ 重复模组</span>
+        <button class="dup-popover-close" onclick="closeDupPopover()">✕</button>
+    </div>
+    <div class="dup-popover-body" id="dup-popover-body"></div>
+</div>
+
+<!-- Install Modal -->
+<div class="install-modal" id="install-modal" style="display:none;">
+    <div class="install-content">
+        <div class="install-header">
+            <span class="install-title">📦 安装模组</span>
+            <button class="install-close" onclick="closeInstallModal()">✕</button>
+        </div>
+        <div class="install-body">
+            <!-- Step 1: Source selection -->
+            <div class="install-source" id="install-source">
+                <div class="install-tabs">
+                    <button class="install-tab active" id="tab-archive" onclick="switchInstallTab('archive')">单个</button>
+                    <button class="install-tab" id="tab-folder" onclick="switchInstallTab('folder')">文件夹</button>
+                    <button class="install-tab" id="tab-batch" onclick="switchInstallTab('batch')">批量</button>
+                </div>
+
+                <!-- Archive upload (single) -->
+                <div class="install-tab-content" id="install-archive-panel">
+                    <div class="install-dropzone" id="install-dropzone">
+                        <div class="dropzone-icon">📁</div>
+                        <p class="dropzone-text">拖放压缩文件到此处，或点击选择</p>
+                        <p class="dropzone-hint">支持 .zip / .7z / .rar 格式</p>
+                        <input type="file" id="install-file-input" accept=".zip,.7z,.rar" style="display:none;">
+                    </div>
+                </div>
+
+                <!-- Folder path -->
+                <div class="install-tab-content" id="install-folder-panel" style="display:none;">
+                    <div class="install-folder-input-row">
+                        <input type="text" id="install-folder-path" placeholder="输入或粘贴模组文件夹路径..." class="install-folder-input">
+                        <button class="btn btn-secondary btn-sm" onclick="browseInstallFolder()">浏览...</button>
+                        <button class="btn btn-primary btn-sm" onclick="previewFolder()">预览</button>
+                    </div>
+                    <p class="install-folder-hint">路径应包含 CostumeCustomizerModConfig.xml 的文件夹</p>
+                </div>
+
+                <!-- Batch install -->
+                <div class="install-tab-content" id="install-batch-panel" style="display:none;">
+                    <div class="install-batch-section">
+                        <div class="install-batch-desc">
+                            <strong>📦 批量安装</strong> — 选择多个压缩文件，或指定包含多个压缩文件的文件夹。
+                            系统会逐个检测并标出与已安装模组的重复冲突。
+                        </div>
+                        <div class="install-dropzone install-batch-dropzone" id="install-batch-dropzone">
+                            <div class="dropzone-icon">📚</div>
+                            <p class="dropzone-text">拖放多个压缩文件到此处，或点击选择</p>
+                            <p class="dropzone-hint">支持 .zip / .7z / .rar (可多选)</p>
+                            <input type="file" id="install-batch-file-input" accept=".zip,.7z,.rar" multiple style="display:none;">
+                        </div>
+                        <div class="install-batch-folder-row">
+                            <span class="install-batch-or">— 或 —</span>
+                            <input type="text" id="install-batch-folder-path" placeholder="输入含多个压缩文件的文件夹路径..." class="install-folder-input">
+                            <button class="btn btn-secondary btn-sm" onclick="browseBatchFolder()">浏览...</button>
+                            <button class="btn btn-primary btn-sm" onclick="previewBatch()">分析</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Preview (hidden until source loaded) -->
+            <div class="install-preview" id="install-preview" style="display:none;">
+                <!-- Loading -->
+                <div class="install-loading" id="install-loading" style="display:none;">
+                    <div class="spinner"></div>
+                    <p>正在解析模组...</p>
+                </div>
+
+                <!-- Preview content -->
+                <div class="install-preview-content" id="install-preview-content" style="display:none;">
+                    <!-- Error display -->
+                    <div class="install-error-box" id="install-error-box" style="display:none;"></div>
+
+                    <!-- Mod info -->
+                    <div class="install-mod-info" id="install-mod-info"></div>
+
+                    <!-- Validation -->
+                    <div class="install-validation" id="install-validation"></div>
+
+                    <!-- Preview images -->
+                    <div class="install-images" id="install-images"></div>
+
+                    <!-- File tree -->
+                    <div class="install-filetree-section">
+                        <div class="install-filetree-toggle" onclick="toggleInstallFileTree()">
+                            <span id="install-filetree-arrow">▶</span> 文件结构
+                        </div>
+                        <div class="install-filetree" id="install-filetree" style="display:none;"></div>
+                    </div>
+
+                    <!-- Slot selection -->
+                    <div class="install-slot-section">
+                        <div class="install-slot-title">安装到槽位</div>
+                        <div class="install-slot-row">
+                            <input type="number" id="install-slot-num" min="1" max="720" placeholder="槽位号 (1-720)" class="install-slot-input">
+                            <button class="btn btn-secondary btn-sm" onclick="findEmptySlot()">查找空闲</button>
+                            <button class="btn btn-secondary btn-sm" onclick="checkSlotInfo()">检查槽位</button>
+                        </div>
+                        <div class="install-slot-info" id="install-slot-info"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Batch install preview area (hidden until previewBatch is run) -->
+        <div class="install-batch-preview" id="install-batch-preview" style="display:none;">
+            <div class="install-batch-summary-row">
+                <div class="install-batch-summary" id="install-batch-summary"></div>
+                <button class="btn btn-secondary btn-sm" onclick="resetBatch()">← 重新选择</button>
+            </div>
+            <div class="install-batch-list" id="install-batch-list"></div>
+            <div class="install-batch-results" id="install-batch-results" style="display:none;"></div>
+        </div>
+
+        <!-- Footer -->
+        <div class="install-footer" id="install-footer">
+            <button class="btn btn-secondary" onclick="closeInstallModal()">取消</button>
+            <button class="btn btn-primary" id="btn-do-install" onclick="doInstall()" disabled>安装</button>
+        </div>
+
+        <!-- Batch footer (separate from single-install footer) -->
+        <div class="install-footer install-batch-footer" id="install-batch-footer" style="display:none;">
+            <button class="btn btn-secondary" onclick="resetBatch()">取消</button>
+            <button class="btn btn-primary" id="btn-do-batch-install" onclick="doBatchInstall()">批量安装</button>
+        </div>
+    </div>
+</div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
