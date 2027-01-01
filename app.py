@@ -21,7 +21,6 @@ sys.path.insert(0, str(Path(__file__).parent))
 from core.config import ConfigManager
 from core.scanner import CCScanner
 from core.preview import PreviewHandler
-from core.presets import PresetManager
 from core.installer import ModInstaller
 from core.vault import VaultManager
 from core.skins import SkinManager, normalize_char_name
@@ -53,7 +52,6 @@ def _no_cache(response):
 config = ConfigManager()
 scanner = CCScanner(config.cc_dir) if config.cc_dir else None
 preview = PreviewHandler(config.cc_dir) if config.cc_dir else None
-presets = PresetManager()
 installer = ModInstaller(str(config.cc_dir)) if config.cc_dir else None
 
 # ── Vault helpers ────────────────────────────────────────────────
@@ -563,7 +561,7 @@ def api_delete_slot(slot_num):
     """Empty a slot's mod content into a trash folder, KEEPING the numbered slot folder.
 
     Previously this moved the whole slot folder away, which made the game lose
-    that slot (720 -> 717). Now only the mod files/subfolders inside are moved
+    that slot. Now only the mod files/subfolders inside are moved
     to <Mods>/Costumes/ModManager_Trash/, and the empty slot folder is recreated
     so the slot still counts as a (now empty) slot. Nothing is permanently deleted.
     """
@@ -886,7 +884,7 @@ def api_install():
 
     Expects JSON: {source_path, slot_num, replace, temp_id}
     - source_path: mod root path (from preview)
-    - slot_num: target slot (1-720)
+    - slot_num: target slot number (>= 1)
     - replace: true to replace existing mod
     - temp_id: for archive installs (to cleanup after)
     """
@@ -901,8 +899,8 @@ def api_install():
 
     if not source_path:
         return jsonify({"error": "缺少 source_path"}), 400
-    if slot_num < 1 or slot_num > 720:
-        return jsonify({"error": f"槽位号无效: {slot_num} (1-720)"}), 400
+    if slot_num < 1:
+        return jsonify({"error": f"槽位号无效: {slot_num}"}), 400
 
     result = installer.install(source_path, slot_num, replace=replace, backup=True)
 
@@ -977,84 +975,6 @@ def api_install_cleanup():
     else:
         installer.cleanup_all_temp()
         return jsonify({"success": True, "message": "已清理所有临时文件"})
-
-
-# ── API: Mix-and-Match Presets ───────────────────────────────────
-
-@app.route("/api/presets")
-def api_presets_list():
-    """List all mix-and-match presets."""
-    return jsonify(presets.list_presets())
-
-
-@app.route("/api/presets", methods=["POST"])
-def api_presets_create():
-    """Create a new preset.
-
-    JSON: {name, body_type, items: [{slot_num, category, option, label}], note}
-    """
-    data = request.json or {}
-    name = data.get("name", "").strip()
-    if not name:
-        return jsonify({"error": "预设名称不能为空"}), 400
-
-    preset = presets.create_preset(
-        name=name,
-        body_type=int(data.get("body_type", 1)),
-        items=data.get("items", []),
-        note=data.get("note", ""),
-    )
-    return jsonify(preset), 201
-
-
-@app.route("/api/presets/<preset_id>", methods=["PUT"])
-def api_presets_update(preset_id):
-    """Update a preset."""
-    data = request.json or {}
-    result = presets.update_preset(preset_id, data)
-    if result is None:
-        return jsonify({"error": "预设未找到"}), 404
-    return jsonify(result)
-
-
-@app.route("/api/presets/<preset_id>", methods=["DELETE"])
-def api_presets_delete(preset_id):
-    """Delete a preset."""
-    if presets.delete_preset(preset_id):
-        return jsonify({"success": True, "message": "已删除"})
-    return jsonify({"error": "预设未找到"}), 404
-
-
-@app.route("/api/presets/<preset_id>/screenshot", methods=["POST"])
-def api_presets_screenshot(preset_id):
-    """Upload a screenshot for a preset.
-
-    JSON: {image: "base64_encoded_image_data"}
-    """
-    data = request.json or {}
-    image_data = data.get("image", "")
-    if not image_data:
-        return jsonify({"error": "缺少图片数据"}), 400
-
-    result = presets.save_screenshot(preset_id, image_data)
-    if result is None:
-        return jsonify({"error": "预设未找到或图片保存失败"}), 404
-    return jsonify(result)
-
-
-@app.route("/api/presets/<preset_id>/screenshot")
-def api_presets_screenshot_get(preset_id):
-    """Get the screenshot image for a preset."""
-    path = presets.get_screenshot_path(preset_id)
-    if not path:
-        abort(404)
-
-    ext = path.suffix.lower()
-    mime_map = {
-        ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
-        ".gif": "image/gif", ".webp": "image/webp",
-    }
-    return send_file(str(path), mimetype=mime_map.get(ext, "image/png"))
 
 
 def _is_image(header: bytes) -> bool:

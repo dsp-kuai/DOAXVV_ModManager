@@ -109,7 +109,7 @@ class PreviewHandler:
         Falls back to common filenames if XML doesn't specify or file missing.
 
         Args:
-            slot_num: Slot number (1-720+)
+            slot_num: Slot number (>= 1)
             image_type: 'preview' or 'icon'
             body_type: 'common', 'honoka', or 'marie' for body-specific icons
 

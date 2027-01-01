@@ -16,7 +16,7 @@ def slot_folder_name(slot_num: int) -> str:
     """Convert slot number to folder name.
 
     Slots 1-99 are zero-padded to 2 digits (01, 02, ..., 99).
-    Slots 100+ use natural string representation (100, 101, ..., 720).
+    Slots 100+ use natural string representation (100, 101, ...).
     """
     if slot_num < 100:
         return f"{slot_num:02d}"
@@ -87,13 +87,14 @@ class CCScanner:
             slots.append(mod_info)
             self._scan_progress = (i + 1) / total
 
-        # Fill missing slot numbers up to the game's fixed 720 slots with
-        # empty placeholders. The game always has slots 1-720, but folders
-        # for unused slots may not exist on disk. Without this, the "empty"
-        # filter and "install to empty slot" can never see those slots.
+        # Slot range is derived from what the user actually has installed,
+        # never a fixed 720. Empty placeholders cover gaps within 1..max_slot
+        # plus a small tail of spare slots so the empty-slot filter and
+        # "install to empty slot" still work for 240-slot or 1000-slot setups.
         existing = {int(p.name) for p in numeric_dirs}
-        max_slot = max(720, max(existing, default=0))
-        for n in range(1, max_slot + 1):
+        max_slot = max(existing, default=0)
+        spare_tail = 20
+        for n in range(1, max_slot + spare_tail + 1):
             if n in existing:
                 continue
             slots.append(ModInfo(
@@ -293,9 +294,17 @@ class CCScanner:
         return node
 
     def find_empty_slots(self, count: int = 1, start_from: int = 1) -> List[int]:
-        """Find empty slots for installation."""
+        """Find empty slots for installation (unbounded by any fixed 720 cap)."""
         slots = self.scan()
         empty = [s.slot_num for s in slots if not s.installed and s.slot_num >= start_from]
+        if len(empty) >= count:
+            return empty[:count]
+        used = {s.slot_num for s in slots if s.installed}
+        n = max((s.slot_num for s in slots), default=0) + 1
+        while len(empty) < count:
+            if n not in used and n >= start_from and n not in empty:
+                empty.append(n)
+            n += 1
         return empty[:count]
 
     def find_duplicates(self) -> dict:

@@ -23,7 +23,6 @@
         </div>
         <div class="p-actions">
             <button class="btn btn-icon lang-btn" id="btn-lang" title="Switch to English" onclick="toggleLang()">🌐 <span id="lang-label">EN</span></button>
-            <button class="btn btn-accent-ghost" id="btn-mixmatch" title="打开混搭预设面板">🎨 混搭</button>
             <button class="btn btn-accent-ghost" id="btn-vault" title="打开离线仓库（互换/存放暂时不用的模组）">🗄️ 仓库</button>
             <button class="btn btn-primary" id="btn-install" title="安装新模组到槽位">📦 安装模组</button>
             <div class="overflow-wrap">
@@ -112,7 +111,7 @@
                 <button class="btn btn-sm" onclick="relocateVault()">一键搬到游戏目录外</button>
             </div>
             <div class="vault-config-hint" id="vault-config-hint">
-                仓库存放暂时不用的完整模组。游戏只加载 720 个槽位，仓库里的模组不占资源。
+                仓库存放暂时不用的完整模组，仓库里的模组不占游戏槽位。
             </div>
         </div>
 
@@ -236,73 +235,6 @@
 
 </div>
 
-<!-- Mix-and-Match Panel (floating, slide-in from right) -->
-<div class="mixmatch-panel" id="mixmatch-panel" style="display:none;">
-    <div class="mixmatch-header">
-        <span class="mixmatch-title">🎨 混搭预设</span>
-        <div class="mixmatch-header-actions">
-            <button class="btn btn-primary btn-sm" id="btn-new-mix">+ 新建混搭</button>
-            <button class="mixmatch-close" onclick="toggleMixPanel()">✕</button>
-        </div>
-    </div>
-    <div class="mixmatch-body" id="mixmatch-body">
-        <p style="color:var(--text-muted);text-align:center;padding:20px;">暂无混搭预设，点击「新建混搭」创建</p>
-    </div>
-</div>
-
-<!-- Mix Builder Modal (component-based) -->
-<div class="mix-builder-modal" id="mix-builder-modal" style="display:none;">
-    <div class="mix-builder-content">
-        <div class="mix-builder-header">
-            <span class="mix-builder-title">构建混搭</span>
-            <button class="mix-builder-close" onclick="closeMixBuilder()">✕</button>
-        </div>
-        <div class="mix-builder-body">
-            <div class="mix-builder-form">
-                <div class="mix-form-row">
-                    <input type="text" id="mix-name" placeholder="混搭名称 (如: 夏日混搭)" class="mix-input">
-                    <select id="mix-body-type" class="pill-select" style="flex:0 0 130px;">
-                        <option value="1">Common 体型</option>
-                        <option value="2">Honoka 体型</option>
-                        <option value="3">Marie 体型</option>
-                    </select>
-                </div>
-                <div class="mix-form-row">
-                    <input type="text" id="mix-note" placeholder="备注 (可选)" class="mix-input" style="flex:1;">
-                </div>
-            </div>
-
-            <!-- Quick-add bar: assign current slot to a category -->
-            <div class="mix-quickadd" id="mix-quickadd" style="display:none;">
-                <span class="mix-quickadd-label">快速添加</span>
-                <span class="mix-quickadd-slot" id="mix-quickadd-slot"></span>
-                <select id="mix-quickadd-cat" class="pill-select"></select>
-                <button class="btn btn-primary btn-sm" onclick="quickAddToComponent()">添加到组件</button>
-            </div>
-
-            <div class="mix-components-section">
-                <div class="mix-items-title">服装组件 — 每个组件可选不同模组</div>
-                <div class="mix-components-list" id="mix-components-list"></div>
-            </div>
-
-            <div class="mix-screenshot-section">
-                <div class="mix-items-title">截图参考</div>
-                <div class="mix-screenshot-area" id="mix-screenshot-area">
-                    <div class="mix-screenshot-placeholder" id="mix-screenshot-placeholder">
-                        📷 点击上传游戏截图<br><span>方便查看混搭效果</span>
-                    </div>
-                    <img id="mix-screenshot-preview" style="display:none;" onclick="document.getElementById('mix-screenshot-input').click()">
-                </div>
-                <input type="file" id="mix-screenshot-input" accept="image/*" style="display:none;">
-            </div>
-        </div>
-        <div class="mix-builder-footer">
-            <button class="btn btn-secondary" onclick="closeMixBuilder()">取消</button>
-            <button class="btn btn-primary" id="btn-save-mix">保存混搭</button>
-        </div>
-    </div>
-</div>
-
 <!-- Duplicate Badge (tiny exclamation icon) -->
 <div class="dup-badge-icon" id="dup-badge-icon" style="display:none;" onclick="toggleDupPopover(event)">
     <span class="dup-badge-exclamation">!</span>
@@ -392,7 +324,7 @@
                     <div class="install-slot-section" id="install-slot-section">
                         <div class="install-slot-title">安装到槽位</div>
                         <div class="install-slot-row">
-                            <input type="number" id="install-slot-num" min="1" max="720" placeholder="槽位号 (1-720)" class="install-slot-input">
+                            <input type="number" id="install-slot-num" min="1" placeholder="槽位号" class="install-slot-input">
                             <button class="btn btn-secondary btn-sm" onclick="findEmptySlot()">查找空闲</button>
                             <button class="btn btn-secondary btn-sm" onclick="checkSlotInfo()">检查槽位</button>
                         </div>

@@ -519,7 +519,7 @@ class ModInstaller:
 
         Args:
             source_path: Path to the mod root directory (or temp extraction dir)
-            slot_num: Target slot number (1-720)
+            slot_num: Target slot number (>= 1)
             replace: If True, replace existing mod in the slot
             backup: If True, backup existing mod before replacing
 

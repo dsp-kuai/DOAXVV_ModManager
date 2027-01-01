@@ -37,7 +37,6 @@ let installedMods = [];                // Cached list of installed mods for drop
 let mixComponents = {};                // {category_id: {slot_num, option, label}}
 let editingPresetId = null;            // null = creating new, string = editing existing
 let mixScreenshotData = null;          // Base64 screenshot data for current builder
-let allPresets = [];                   // Cached preset list
 let pendingQuickAddSlot = null;        // {slot_num, title} pending assignment to a category
 
 // Install state
@@ -106,7 +105,7 @@ function keyboardNav(e) {
     if (e.key === "Escape") { closeAllMenus(); return; }
 
     // Ignore when any modal / dialog is open
-    const modalOpen = ["#install-modal", "#mix-builder-modal", "#mixmatch-panel"].some((s) => {
+    const modalOpen = ["#install-modal"].some((s) => {
         const el = $(s); return el && el.style.display !== "none";
     }) || ($("#ui-confirm") && $("#ui-confirm").style.display !== "none")
        || document.querySelector(".image-modal") || document.querySelector(".file-preview-modal");
@@ -287,17 +286,6 @@ function bindEvents() {
     const vaultBtn = $("#btn-vault");
     if (vaultBtn) vaultBtn.addEventListener("click", () => switchTab("vault"));
 
-    // Mix-and-Match
-    $("#btn-mixmatch").addEventListener("click", toggleMixPanel);
-    $("#btn-new-mix").addEventListener("click", () => openMixBuilder());
-    $("#btn-save-mix").addEventListener("click", saveMix);
-
-    // Screenshot upload
-    const screenshotInput = $("#mix-screenshot-input");
-    if (screenshotInput) {
-        screenshotInput.addEventListener("change", handleScreenshotUpload);
-    }
-
     // Install
     $("#btn-install").addEventListener("click", openInstallModal);
     const fileInput = $("#install-file-input");
@@ -319,15 +307,6 @@ function bindEvents() {
     }
     const slotInput = $("#install-slot-num");
     if (slotInput) slotInput.addEventListener("input", () => updateInstallButton());
-    const screenshotArea = $("#mix-screenshot-area");
-    if (screenshotArea) {
-        screenshotArea.addEventListener("click", (e) => {
-            // Don't trigger if clicking the preview image (it has its own handler)
-            if (e.target.tagName !== "IMG") {
-                screenshotInput.click();
-            }
-        });
-    }
 
     // Close context menu on click anywhere
     document.addEventListener("click", hideContextMenu);
@@ -354,7 +333,6 @@ function bindEvents() {
         if (e.key === "Escape") {
             hideContextMenu();
             closeFilePreview();
-            closeMixBuilder();
             closeVaultImageZoom();
         }
     });
@@ -391,7 +369,7 @@ async function loadStats() {
 async function loadSlots() {
     try {
         loadingOverlay.style.display = "flex";
-        loadingSub.textContent = "正在扫描 720+ 槽位...";
+        loadingSub.textContent = "正在扫描 CC 槽位...";
 
         const t0 = performance.now();
         allSlots = await api("/api/slots");
@@ -633,11 +611,6 @@ function renderDetail(data) {
             ${iconsHtml ? `<div class="detail-icons">${iconsHtml}</div>` : ""}
 
             ${actionsHtml}
-
-            ${data.installed ? `
-            <button class="mix-add-btn" onclick="addToMix(${data.slot_num}, '${escapeAttr(data.title || "")}')">
-                🎨 加入混搭 (选择组件)
-            </button>` : ""}
 
             <div class="detail-info-grid">
                 <div class="info-item">
@@ -1248,473 +1221,6 @@ async function loadInstalledMods() {
     return installedMods;
 }
 
-// ── Preset list ──────────────────────────────────────────────────
-
-async function loadPresets() {
-    const body = $("#mixmatch-body");
-    if (!body) return;
-    body.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:20px;">加载中...</p>';
-
-    try {
-        allPresets = await api("/api/presets");
-        renderPresetList();
-    } catch (e) {
-        body.innerHTML = `<p style="color:var(--red);text-align:center;padding:20px;">加载失败: ${e.message}</p>`;
-    }
-}
-
-function renderPresetList() {
-    const body = $("#mixmatch-body");
-    if (!body) return;
-
-    if (!allPresets.length) {
-        body.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:20px;">暂无混搭预设，点击「新建混搭」创建</p>';
-        return;
-    }
-
-    body.innerHTML = allPresets.map(p => renderPresetCard(p)).join("");
-}
-
-function renderPresetCard(preset) {
-    const bodyTypeNames = { 1: "Common", 2: "Honoka", 3: "Marie" };
-    const bodyName = bodyTypeNames[preset.body_type] || "Common";
-    const items = preset.items || [];
-
-    // Map items to component names
-    const itemTags = items.map(item => {
-        const cat = CC_CATEGORIES.find(c => c.id === item.category);
-        const catName = cat ? cat.name : `类${item.category}`;
-        const catIcon = cat ? cat.icon : "📦";
-        return `<span class="preset-item-tag" title="${escapeHtml(item.label || catName)}">${catIcon} ${catName} #${item.slot_num}</span>`;
-    }).join("");
-
-    // Screenshot
-    let screenshotHtml = "";
-    if (preset.screenshot) {
-        screenshotHtml = `<img class="preset-card-screenshot"
-            src="/api/presets/${preset.id}/screenshot"
-            alt="screenshot"
-            onclick="openImageModal(this.src, '${escapeAttr(preset.name)}')"
-            onerror="this.parentElement.innerHTML='<div class=\\'preset-card-no-screenshot\\'>📷</div>'">`;
-    } else {
-        screenshotHtml = '<div class="preset-card-no-screenshot">📷</div>';
-    }
-
-    return `
-        <div class="preset-card" data-preset-id="${preset.id}">
-            ${screenshotHtml}
-            <div class="preset-card-info">
-                <div class="preset-card-name">${escapeHtml(preset.name)}</div>
-                <div class="preset-card-meta">${bodyName} · ${items.length}组件 · ${preset.updated_at || ""}</div>
-                ${itemTags ? `<div class="preset-card-items">${itemTags}</div>` : ""}
-                ${preset.note ? `<div class="preset-card-meta" style="margin-bottom:8px;">📝 ${escapeHtml(preset.note)}</div>` : ""}
-                <div class="preset-card-actions">
-                    <button class="preset-edit-btn" onclick="editPreset('${preset.id}')">✏️ 编辑</button>
-                    <button class="preset-duplicate-btn" onclick="duplicatePreset('${preset.id}')">📋 复制</button>
-                    <button class="preset-delete-btn" onclick="deletePreset('${preset.id}')">🗑️ 删除</button>
-                </div>
-            </div>
-        </div>`;
-}
-
-// ── Mix Builder (component-based) ────────────────────────────────
-
-window.openMixBuilder = async function (presetId) {
-    editingPresetId = presetId || null;
-    mixComponents = {};
-    mixScreenshotData = null;
-    pendingQuickAddSlot = null;
-
-    const modal = $("#mix-builder-modal");
-    if (!modal) return;
-
-    // Reset form
-    $("#mix-name").value = "";
-    $("#mix-body-type").value = "1";
-    $("#mix-note").value = "";
-
-    // Reset screenshot
-    $("#mix-screenshot-placeholder").style.display = "flex";
-    const preview = $("#mix-screenshot-preview");
-    preview.style.display = "none";
-    preview.src = "";
-
-    // Reset quick-add bar
-    $("#mix-quickadd").style.display = "none";
-
-    // Load installed mods for dropdowns
-    await loadInstalledMods();
-
-    // Populate quick-add category dropdown
-    const quickAddCat = $("#mix-quickadd-cat");
-    if (quickAddCat) {
-        quickAddCat.innerHTML = CC_CATEGORIES.map(c =>
-            `<option value="${c.id}">${c.icon} ${c.name}</option>`
-        ).join("");
-    }
-
-    // If editing, load preset data
-    if (presetId) {
-        const preset = allPresets.find(p => p.id === presetId);
-        if (preset) {
-            $("#mix-name").value = preset.name || "";
-            $("#mix-body-type").value = String(preset.body_type || 1);
-            $("#mix-note").value = preset.note || "";
-
-            // Load items into mixComponents
-            for (const item of (preset.items || [])) {
-                mixComponents[item.category] = {
-                    slot_num: item.slot_num,
-                    option: item.option || 1,
-                    label: item.label || "",
-                };
-            }
-
-            // Load existing screenshot
-            if (preset.screenshot) {
-                preview.src = `/api/presets/${preset.id}/screenshot`;
-                preview.style.display = "block";
-                $("#mix-screenshot-placeholder").style.display = "none";
-                mixScreenshotData = "__existing__";
-            }
-
-            $(".mix-builder-title").textContent = "编辑混搭";
-        }
-    } else {
-        $(".mix-builder-title").textContent = "构建混搭";
-    }
-
-    renderMixComponents();
-    modal.style.display = "flex";
-};
-
-window.closeMixBuilder = function () {
-    const modal = $("#mix-builder-modal");
-    if (modal) modal.style.display = "none";
-    editingPresetId = null;
-    mixComponents = {};
-    mixScreenshotData = null;
-    pendingQuickAddSlot = null;
-};
-
-// ── Render component rows ────────────────────────────────────────
-
-function renderMixComponents() {
-    const list = $("#mix-components-list");
-    if (!list) return;
-
-    list.innerHTML = CC_CATEGORIES.map(cat => {
-        const comp = mixComponents[cat.id];
-        const isActive = !!comp;
-
-        // Build slot dropdown options
-        const slotOptions = ['<option value="">— 不使用 —</option>'] +
-            installedMods.map(m =>
-                `<option value="${m.slot_num}" ${comp && comp.slot_num === m.slot_num ? "selected" : ""}>` +
-                `#${m.slot_num} ${escapeHtml(m.title || "未命名")}</option>`
-            ).join("");
-
-        // Build option dropdown (1-20)
-        const currentOption = comp ? comp.option : 1;
-        const optionOptions = Array.from({length: 20}, (_, i) =>
-            `<option value="${i+1}" ${currentOption === i+1 ? "selected" : ""}>${i+1}</option>`
-        ).join("");
-
-        return `
-            <div class="mix-component-row ${isActive ? "active" : ""}" data-cat="${cat.id}">
-                <span class="mix-comp-icon">${cat.icon}</span>
-                <span class="mix-comp-name">${cat.name}</span>
-                <select class="filter-select mix-comp-slot" onchange="updateMixComponent(${cat.id}, 'slot', this.value)">
-                    ${slotOptions}
-                </select>
-                <select class="filter-select mix-comp-option" onchange="updateMixComponent(${cat.id}, 'option', this.value)">
-                    ${optionOptions}
-                </select>
-                ${isActive ? `<button class="mix-comp-clear" onclick="clearMixComponent(${cat.id})" title="清除">✕</button>` : ""}
-            </div>`;
-    }).join("");
-}
-
-window.updateMixComponent = function (catId, field, value) {
-    if (field === "slot") {
-        const slotNum = parseInt(value);
-        if (!slotNum) {
-            // Clear this component
-            delete mixComponents[catId];
-            renderMixComponents();
-            return;
-        }
-        if (!mixComponents[catId]) {
-            mixComponents[catId] = { slot_num: slotNum, option: 1, label: "" };
-        } else {
-            mixComponents[catId].slot_num = slotNum;
-        }
-    } else if (field === "option") {
-        if (mixComponents[catId]) {
-            mixComponents[catId].option = parseInt(value);
-        }
-    }
-
-    // Update label based on category
-    if (mixComponents[catId]) {
-        const cat = CC_CATEGORIES.find(c => c.id === catId);
-        const mod = installedMods.find(m => m.slot_num === mixComponents[catId].slot_num);
-        mixComponents[catId].label = cat ? cat.name : "";
-        if (mod) mixComponents[catId].label += ` (${mod.title || ""})`;
-    }
-
-    // Re-render to update active state and clear button
-    renderMixComponents();
-};
-
-window.clearMixComponent = function (catId) {
-    delete mixComponents[catId];
-    renderMixComponents();
-};
-
-// ── Quick-add from detail panel ──────────────────────────────────
-
-window.addToMix = function (slotNum, slotTitle) {
-    // Set pending slot for quick-add
-    pendingQuickAddSlot = { slot_num: slotNum, title: slotTitle || "" };
-
-    // Open builder if not open
-    const modal = $("#mix-builder-modal");
-    if (!modal || modal.style.display === "none") {
-        openMixBuilder().then(() => {
-            showQuickAddBar();
-        });
-    } else {
-        showQuickAddBar();
-    }
-};
-
-function showQuickAddBar() {
-    if (!pendingQuickAddSlot) return;
-
-    const bar = $("#mix-quickadd");
-    const slotLabel = $("#mix-quickadd-slot");
-    if (bar && slotLabel) {
-        slotLabel.textContent = `#${pendingQuickAddSlot.slot_num} ${pendingQuickAddSlot.title}`;
-        bar.style.display = "flex";
-    }
-}
-
-window.quickAddToComponent = async function () {
-    if (!pendingQuickAddSlot) return;
-
-    const catId = parseInt($("#mix-quickadd-cat").value);
-    const cat = CC_CATEGORIES.find(c => c.id === catId);
-    if (!cat) return;
-
-    // Check if this category already has a mod
-    if (mixComponents[catId]) {
-        const replace = await uiConfirm(
-            `组件「${cat.name}」已分配 #${mixComponents[catId].slot_num}，是否替换?`,
-            "替换组件", "替换");
-        if (!replace) {
-            return;
-        }
-    }
-
-    // Assign slot to component
-    mixComponents[catId] = {
-        slot_num: pendingQuickAddSlot.slot_num,
-        option: 1,
-        label: cat.name + ` (${pendingQuickAddSlot.title})`,
-    };
-
-    // Clear pending and hide bar
-    pendingQuickAddSlot = null;
-    $("#mix-quickadd").style.display = "none";
-
-    renderMixComponents();
-    showToast(`已分配到「${cat.name}」`, "success");
-};
-
-// ── Save preset ──────────────────────────────────────────────────
-
-async function saveMix() {
-    const name = $("#mix-name").value.trim();
-    if (!name) {
-        showToast("请输入混搭名称", "warning");
-        return;
-    }
-
-    // Collect items from mixComponents
-    const items = [];
-    for (const catId of Object.keys(mixComponents)) {
-        const comp = mixComponents[catId];
-        const cat = CC_CATEGORIES.find(c => c.id === parseInt(catId));
-        items.push({
-            slot_num: comp.slot_num,
-            category: parseInt(catId),
-            option: comp.option || 1,
-            label: cat ? cat.name : comp.label || "",
-        });
-    }
-
-    if (!items.length) {
-        showToast("请至少配置一个服装组件", "warning");
-        return;
-    }
-
-    const bodyType = parseInt($("#mix-body-type").value) || 1;
-    const note = $("#mix-note").value.trim();
-
-    const btn = $("#btn-save-mix");
-    btn.disabled = true;
-    btn.textContent = "保存中...";
-
-    try {
-        let presetId;
-
-        if (editingPresetId) {
-            await api(`/api/presets/${editingPresetId}`, {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    name: name,
-                    body_type: bodyType,
-                    items: items,
-                    note: note,
-                }),
-            });
-            presetId = editingPresetId;
-        } else {
-            const result = await api("/api/presets", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    name: name,
-                    body_type: bodyType,
-                    items: items,
-                    note: note,
-                }),
-            });
-            presetId = result.id;
-        }
-
-        // Upload screenshot if new one was selected
-        if (mixScreenshotData && mixScreenshotData !== "__existing__") {
-            await api(`/api/presets/${presetId}/screenshot`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ image: mixScreenshotData }),
-            });
-        }
-
-        showToast(editingPresetId ? "混搭已更新" : "混搭已创建", "success");
-        closeMixBuilder();
-        await loadPresets();
-    } catch (e) {
-        showToast(`保存失败: ${e.message}`, "error");
-    }
-
-    btn.disabled = false;
-    btn.textContent = "保存混搭";
-}
-
-window.editPreset = function (presetId) {
-    openMixBuilder(presetId);
-};
-
-window.deletePreset = async function (presetId) {
-    const preset = allPresets.find(p => p.id === presetId);
-    if (!preset) return;
-
-    if (!(await uiConfirm(`确定删除混搭「${preset.name}」?`, "删除混搭", "删除"))) return;
-
-    try {
-        await api(`/api/presets/${presetId}`, { method: "DELETE" });
-        showToast("已删除", "success");
-        await loadPresets();
-    } catch (e) {
-        showToast(`删除失败: ${e.message}`, "error");
-    }
-};
-
-// ── Duplicate preset ─────────────────────────────────────────────
-
-window.duplicatePreset = async function (presetId) {
-    const preset = allPresets.find(p => p.id === presetId);
-    if (!preset) return;
-
-    const newName = `${preset.name} (副本)`;
-
-    try {
-        const result = await api("/api/presets", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                name: newName,
-                body_type: preset.body_type || 1,
-                items: preset.items || [],
-                note: preset.note || "",
-            }),
-        });
-
-        // Copy screenshot if exists
-        if (preset.screenshot) {
-            try {
-                const imgResp = await fetch(`/api/presets/${preset.id}/screenshot`);
-                if (imgResp.ok) {
-                    const blob = await imgResp.blob();
-                    const reader = new FileReader();
-                    const base64 = await new Promise(resolve => {
-                        reader.onload = () => resolve(reader.result);
-                        reader.readAsDataURL(blob);
-                    });
-                    await api(`/api/presets/${result.id}/screenshot`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ image: base64 }),
-                    });
-                }
-            } catch (e) {
-                console.error("Screenshot copy failed:", e);
-            }
-        }
-
-        showToast(`已复制为「${newName}」`, "success");
-        await loadPresets();
-    } catch (e) {
-        showToast(`复制失败: ${e.message}`, "error");
-    }
-};
-
-// ── Screenshot upload ────────────────────────────────────────────
-
-function handleScreenshotUpload(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-
-    // Validate image type
-    if (!file.type.startsWith("image/")) {
-        showToast("请选择图片文件", "warning");
-        return;
-    }
-
-    // Max 5MB
-    if (file.size > 5 * 1024 * 1024) {
-        showToast("图片不能超过 5MB", "warning");
-        return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = function (e) {
-        mixScreenshotData = e.target.result; // Full data URI
-
-        const preview = $("#mix-screenshot-preview");
-        const placeholder = $("#mix-screenshot-placeholder");
-
-        preview.src = e.target.result;
-        preview.style.display = "block";
-        placeholder.style.display = "none";
-    };
-    reader.readAsDataURL(file);
-}
-
 // ── Mod Installation ─────────────────────────────────────────────
 
 function openInstallModal() {
@@ -1994,7 +1500,7 @@ function renderInstallPreview(data) {
             <div class="install-slot-section" id="install-slot-section">
                 <div class="install-slot-title">安装到槽位</div>
                 <div class="install-slot-row">
-                    <input type="number" id="install-slot-num" min="1" max="720" placeholder="槽位号 (1-720)" class="install-slot-input">
+                    <input type="number" id="install-slot-num" min="1" placeholder="槽位号" class="install-slot-input">
                     <button class="btn btn-secondary btn-sm" onclick="findEmptySlot()">查找空闲</button>
                     <button class="btn btn-secondary btn-sm" onclick="checkSlotInfo()">检查槽位</button>
                 </div>
@@ -2060,8 +1566,8 @@ async function findEmptySlot() {
 
 async function checkSlotInfo() {
     const slotNum = parseInt($("#install-slot-num").value);
-    if (!slotNum || slotNum < 1 || slotNum > 720) {
-        $("#install-slot-info").innerHTML = '<span class="slot-info-warn">请输入有效槽位号 (1-720)</span>';
+    if (!slotNum || slotNum < 1) {
+        $("#install-slot-info").innerHTML = '<span class="slot-info-warn">请输入有效槽位号</span>';
         updateInstallButton();
         return;
     }
@@ -2098,12 +1604,12 @@ function updateInstallButton() {
     if (!btn) return;
     const slotNum = parseInt($("#install-slot-num")?.value || "0");
     const hasValidMod = installPreviewData && installPreviewData.is_valid;
-    btn.disabled = !(hasValidMod && slotNum >= 1 && slotNum <= 720);
+    btn.disabled = !(hasValidMod && slotNum >= 1);
 }
 
 async function doInstall() {
     const slotNum = parseInt($("#install-slot-num").value);
-    if (!slotNum || slotNum < 1 || slotNum > 720) {
+    if (!slotNum || slotNum < 1) {
         showToast("请输入有效槽位号", "warning");
         return;
     }
@@ -2338,7 +1844,7 @@ async function loadVaultConfig() {
         if (hintEl) {
             hintEl.textContent = vaultConfig.configured
                 ? (vaultConfig.exists
-                    ? "✓ 仓库就绪。游戏只加载 720 个槽位，仓库里的模组不占资源。"
+                    ? "✓ 仓库就绪。仓库里的模组不占游戏槽位。"
                     : "⚠ 仓库文件夹不存在，请重新选择。")
                 : "点击「更换」指定仓库文件夹（必须放在游戏目录之外）。";
         }
@@ -2724,7 +2230,7 @@ async function vaultUnstashPrompt(folder) {
         `把仓库模组「${title}」安装到一个空闲槽位。\n\n目标槽位必须是空的（没有安装模组）。\n继续?`,
         "装到空槽", "下一步");
     if (!ok) return;
-    const input = await promptSlotNumber("输入空闲槽位号 (1-720)", "");
+    const input = await promptSlotNumber("输入空闲槽位号", "");
     if (!input) return;
     try {
         const r = await api("/api/vault/unstash", {
@@ -2756,7 +2262,7 @@ function promptSlotNumber(message, defaultValue) {
                 <div class="ui-confirm-box" role="dialog" aria-modal="true">
                     <div class="ui-confirm-title" id="slot-num-title">槽位号</div>
                     <div class="slot-picker-select-wrap">
-                        <input type="number" id="slot-num-input" min="1" max="720" class="install-slot-input" style="width:100%;">
+                        <input type="number" id="slot-num-input" min="1" class="install-slot-input" style="width:100%;">
                     </div>
                     <div class="ui-confirm-actions">
                         <button class="btn btn-secondary" id="slot-num-cancel">取消</button>
@@ -2777,7 +2283,7 @@ function promptSlotNumber(message, defaultValue) {
         };
         const onOk = () => {
             const n = parseInt($("#slot-num-input").value);
-            if (!n || n < 1 || n > 720) { showToast("请输入 1-720 的槽位号", "error"); return; }
+            if (!n || n < 1) { showToast("请输入有效槽位号", "error"); return; }
             done(n);
         };
         const onCancel = () => done(null);
@@ -2792,7 +2298,7 @@ function promptSlotNumber(message, defaultValue) {
 
 // ── Stash an installed slot into the vault ─────────────────────
 async function stashSlotToVault() {
-    const input = await promptSlotNumber("输入要移入仓库的已安装槽位号 (1-720)", "");
+    const input = await promptSlotNumber("输入要移入仓库的已安装槽位号", "");
     if (!input) return;
     const slot = (allSlots || []).find((s) => s.slot_num === input);
     const label = slot && slot.title ? `「${slot.title}」` : "";

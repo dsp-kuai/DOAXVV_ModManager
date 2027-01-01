@@ -1,8 +1,8 @@
 """Offline mod vault + slot swapping.
 
-The game only loads 720 numbered slot folders. This module keeps mods that
+The game loads numbered slot folders (count varies per install). This module keeps mods that
 are not currently in use in a user-designated vault folder, and swaps a
-vault mod with an installed slot so the active set always stays at 720.
+vault mod with an installed slot so the active set stays at the user's installed slot count.
 
 All operations use os/shutil.move (rename on the same drive) — nothing is
 copied or deleted, so a swap never loses mod data. Every step is validated
