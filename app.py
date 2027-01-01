@@ -25,7 +25,6 @@ from core.hotswap import HotSwapManager
 from core.presets import PresetManager
 from core.installer import ModInstaller
 from core.vault import VaultManager
-from core.modtree import ModTreeManager
 from core.skins import SkinManager, normalize_char_name
 from core.i18n import localize_json_response
 
@@ -117,24 +116,6 @@ def suggest_vault_dir() -> str:
     if config.cc_dir:
         return str(Path(config.cc_dir).parent.parent / "DOAXVV_ModVault")
     return ""
-
-
-# ── Mods tree (whole <game>/Mods, not just CC slots) ─────────────
-_modtree_cache: Optional[ModTreeManager] = None
-
-
-def get_modtree() -> Optional[ModTreeManager]:
-    """Lazily build a manager over <game root>/Mods (cached across requests)."""
-    global _modtree_cache
-    gr = game_root_dir()
-    if not gr:
-        return None
-    mods_root = Path(gr) / "Mods"
-    if not mods_root.is_dir():
-        return None
-    if _modtree_cache is None or _modtree_cache.root != mods_root:
-        _modtree_cache = ModTreeManager(str(mods_root))
-    return _modtree_cache
 
 
 # ── Page routes ──────────────────────────────────────────────────
@@ -540,85 +521,6 @@ def api_vault_open_folder(folder):
         return jsonify({"success": False, "message": str(e)})
 
 
-# ═══════════════════════════════════════════════════════════════
-# Mods tree — 移植 VV_ModManager：目录树 / DISABLED 开关 / hash 冲突
-# ═══════════════════════════════════════════════════════════════
-@app.route("/api/modtree")
-def api_modtree():
-    mt = get_modtree()
-    if not mt or not mt.valid():
-        return jsonify({"valid": False, "tree": [], "summary": {},
-                        "message": "未找到游戏 Mods 目录"})
-    force = request.args.get("force") == "1"
-    return jsonify(mt.scan(force=force))
-
-
-@app.route("/api/modtree/info")
-def api_modtree_info():
-    mt = get_modtree()
-    if not mt:
-        return jsonify({"success": False, "message": "未找到 Mods 目录"})
-    return jsonify(mt.info(request.args.get("path", "")))
-
-
-@app.route("/api/modtree/toggle", methods=["POST"])
-def api_modtree_toggle():
-    mt = get_modtree()
-    if not mt:
-        return jsonify({"success": False, "message": "未找到 Mods 目录"})
-    data = request.json or {}
-    return jsonify(mt.toggle(str(data.get("path") or ""),
-                             str(data.get("kind") or "dir")))
-
-
-@app.route("/api/modtree/conflicts")
-def api_modtree_conflicts():
-    mt = get_modtree()
-    if not mt:
-        return jsonify({"success": False, "message": "未找到 Mods 目录"})
-    include_cc = request.args.get("cc") == "1"
-    return jsonify(mt.conflicts(include_cc=include_cc))
-
-
-@app.route("/api/modtree/preview")
-def api_modtree_preview():
-    """模组预览图：which=mod 取模组自带图，which=official 取官方服装图。"""
-    mt = get_modtree()
-    if not mt:
-        return ("", 404)
-    rel = request.args.get("rel", "")
-    which = request.args.get("which", "mod")
-    try:
-        r = mt.preview(rel)
-    except Exception:  # noqa: BLE001
-        return ("", 404)
-    p = r.get("mod_image") if which == "mod" else r.get("official_image")
-    if not p or not Path(p).is_file():
-        return ("", 404)
-    return send_file(p, max_age=0)
-
-
-@app.route("/api/modtree/open", methods=["POST"])
-def api_modtree_open():
-    mt = get_modtree()
-    if not mt:
-        return jsonify({"success": False, "message": "未找到 Mods 目录"})
-    p = mt._resolve(str((request.json or {}).get("path") or ""))
-    if not p:
-        return jsonify({"success": False, "message": "路径不存在"})
-    try:
-        if sys.platform == "win32":
-            if p.is_file():
-                subprocess.Popen(["explorer", "/select,", str(p)])
-            else:
-                os.startfile(str(p))
-        else:
-            subprocess.run(["open", str(p)])
-        return jsonify({"success": True, "path": str(p)})
-    except Exception as e:
-        return jsonify({"success": False, "message": str(e)})
-
-
 # ── API: Duplicate check ────────────────────────────────────────
 @app.route("/api/duplicates")
 def api_duplicates():
@@ -900,122 +802,6 @@ def api_file_preview():
         "size": file_path.stat().st_size,
         "message": "此文件类型不支持预览，请右键选择其他软件打开"
     }), 200
-
-
-# ── API: HotSwap ─────────────────────────────────────────────────
-
-@app.route("/api/hotswap/config")
-def api_hotswap_config():
-    """Get HotSwap.ini configuration and status."""
-    if not hotswap:
-        return jsonify({"valid": False, "message": "CC directory not found"}), 500
-    return jsonify(hotswap.get_config_info())
-
-
-@app.route("/api/hotswap/activate", methods=["POST"])
-def api_hotswap_activate():
-    """Activate a mod slot via key simulation.
-
-    Expects JSON: {slot_num, body_type, category, option}
-    - slot_num: 1-720
-    - body_type: 1=Common, 2=Honoka, 3=Marie (default: 1)
-    - category: 0-10 (default: 0)
-    - option: 1-20 (default: 1)
-    """
-    if not hotswap:
-        return jsonify({"error": "CC directory not found"}), 500
-
-    data = request.json or {}
-    slot_num = data.get("slot_num")
-    if not slot_num:
-        return jsonify({"error": "Missing slot_num"}), 400
-
-    body_type = int(data.get("body_type", 1))
-    category = int(data.get("category", 0))
-    option = int(data.get("option", 1))
-    delay = float(data.get("delay", 0.08))
-
-    result = hotswap.activate_slot(
-        slot_num=int(slot_num),
-        body_type=body_type,
-        category=category,
-        option=option,
-        delay=delay,
-    )
-    return jsonify(result)
-
-
-@app.route("/api/hotswap/clear", methods=["POST"])
-def api_hotswap_clear():
-    """Clear a costume category via Ctrl+key simulation.
-
-    Expects JSON: {category, body_type}
-    - category: 0-10
-    - body_type: 1=Common, 2=Honoka, 3=Marie (default: 1)
-    """
-    if not hotswap:
-        return jsonify({"error": "CC directory not found"}), 500
-
-    data = request.json or {}
-    category = int(data.get("category", 0))
-    body_type = int(data.get("body_type", 1))
-
-    result = hotswap.clear_category(category=category, body_type=body_type)
-    return jsonify(result)
-
-
-@app.route("/api/hotswap/expand", methods=["POST"])
-def api_hotswap_expand():
-    """Expand HotSwap.ini from 512 to 720 slots (8x9x10).
-
-    Creates a backup before overwriting.
-    """
-    if not hotswap:
-        return jsonify({"error": "CC directory not found"}), 500
-
-    data = request.json or {}
-    backup = data.get("backup", True)
-    result = hotswap.expand_to_720(backup=backup)
-    return jsonify(result)
-
-
-@app.route("/api/hotswap/restore", methods=["POST"])
-def api_hotswap_restore():
-    """Restore HotSwap.ini from backup."""
-    if not hotswap:
-        return jsonify({"error": "CC directory not found"}), 500
-    result = hotswap.restore_backup()
-    return jsonify(result)
-
-
-@app.route("/api/hotswap/remap-phantom", methods=["POST"])
-def api_hotswap_remap_phantom():
-    """Remap HotSwap.ini to use phantom (non-physical) scan codes.
-
-    Converts all key bindings to scan codes in the 0xE2-0xFE and 0x5A-0x7C
-    ranges that do NOT correspond to any physical keyboard key.
-
-    This eliminates conflicts between HotSwap key simulation and the user's
-    real keyboard input. 3Dmigoto still receives these codes via DirectInput,
-    but the game's input system ignores them.
-
-    Creates a backup (.ini.phantom_bak) before overwriting.
-    """
-    if not hotswap:
-        return jsonify({"error": "CC directory not found"}), 500
-
-    data = request.json or {}
-    backup = data.get("backup", True)
-    result = hotswap.remap_to_phantom(backup=backup)
-    return jsonify(result)
-
-
-@app.route("/api/hotswap/phantom-status")
-def api_hotswap_phantom_status():
-    """Check if HotSwap.ini uses phantom (conflict-free) scan codes."""
-    if not hotswap:
-        return jsonify({"error": "CC directory not found"}), 500
-    return jsonify(hotswap.get_phantom_status())
 
 
 # ── API: Mod Installation ───────────────────────────────────────

@@ -22,14 +22,6 @@
             <div class="stat-chip"><span class="v" id="stat-size">—</span><span class="l">GB</span></div>
         </div>
         <div class="p-actions">
-            <div class="overflow-wrap">
-                <div class="hs-status" id="hotswap-status" title="点击展开 HotSwap 菜单">
-                    <span class="dot" id="hotswap-dot"></span>
-                    <span id="hotswap-text">HotSwap</span>
-                    <span class="hs-caret">▾</span>
-                </div>
-                <div class="dropdown-menu" id="hs-menu" style="display:none;"></div>
-            </div>
             <button class="btn btn-icon lang-btn" id="btn-lang" title="Switch to English" onclick="toggleLang()">🌐 <span id="lang-label">EN</span></button>
             <button class="btn btn-accent-ghost" id="btn-mixmatch" title="打开混搭预设面板">🎨 混搭</button>
             <button class="btn btn-accent-ghost" id="btn-vault" title="打开离线仓库（互换/存放暂时不用的模组）">🗄️ 仓库</button>
@@ -40,8 +32,6 @@
                     <button class="dropdown-item" id="btn-duplicates">🔍 重复检查</button>
                     <button class="dropdown-item" id="btn-rescan">🔄 重新扫描</button>
                     <button class="dropdown-item" id="btn-fix-paths">🛠 修复路径</button>
-                    <button class="dropdown-item" id="btn-phantom-remap" style="display:none;">👻 幽灵重映射</button>
-                    <button class="dropdown-item" id="btn-hotswap-expand" style="display:none;">⚡ 扩展热换</button>
                 </div>
             </div>
         </div>
@@ -51,7 +41,6 @@
     <div class="view-tabs" id="view-tabs">
         <button class="view-tab active" data-tab="mods" onclick="switchTab('mods')">模组 <span id="tab-mods-count">—</span></button>
         <button class="view-tab" data-tab="vault" onclick="switchTab('vault')">仓库 <span id="tab-vault-count">0</span></button>
-        <button class="view-tab" data-tab="modtree" onclick="switchTab('modtree')">Mod 管理 <span id="tab-modtree-count">—</span></button>
         <button class="view-tab" data-tab="skins" onclick="switchTab('skins')">皮肤 <span id="tab-skins-count">—</span></button>
     </div>
 
@@ -177,46 +166,6 @@
         </div>
     </div>
 
-    <!-- ═══ Main: Mods tree view (VV_ModManager 移植) ═══ -->
-    <div class="modtree-view" id="modtree-view" style="display:none;">
-        <div class="p-toolbar" id="mt-toolbar">
-            <div class="search-wrap">
-                <span class="icon">🔍</span>
-                <input type="search" id="mt-search" placeholder="搜索 Mods 目录下的模组…" autocomplete="off" oninput="mtFilterChanged()">
-            </div>
-            <div class="seg" id="mt-seg">
-                <button class="on" data-mt-view="all" onclick="mtSetView('all')">全部</button>
-                <button data-mt-view="enabled" onclick="mtSetView('enabled')">已启用</button>
-                <button data-mt-view="disabled" onclick="mtSetView('disabled')">已关闭</button>
-                <button data-mt-view="conflict" onclick="mtSetView('conflict')">仅冲突</button>
-            </div>
-            <div class="filters">
-                <label class="mt-check" title="同时扫描 CostumeCustomizer 槽位（更慢）">
-                    <input type="checkbox" id="mt-include-cc" onchange="mtConflicts = null; mtRenderBanner();"> 含 CC 槽位
-                </label>
-                <button class="btn btn-accent-ghost btn-sm" id="btn-mt-conflicts" onclick="mtDetectConflicts()" title="解析每个 ini 的 hash=，找互相顶替的模组">⚡ 冲突检测</button>
-                <button class="btn btn-secondary btn-sm" onclick="loadModTree(true)" title="重新扫描 Mods 目录">🔄 刷新</button>
-                <span class="result-count" id="mt-count">—</span>
-            </div>
-        </div>
-
-        <div class="mt-main">
-            <div class="mt-tree-pane">
-                <div class="mt-banner-slot" id="mt-banner-slot"></div>
-                <div class="mt-tree" id="mt-tree">
-                    <div class="vault-empty">正在读取 Mods 目录…</div>
-                </div>
-            </div>
-            <div class="layout-resizer" id="mt-resizer" title="拖动调整详情宽度"></div>
-            <aside class="mt-detail-pane" id="mt-detail">
-                <div class="detail-empty">
-                    <div class="detail-empty-icon">🧩</div>
-                    <p>左侧选择一个模组查看详情</p>
-                    <p class="detail-empty-sub">DISABLED 前缀改名即可开关，不动内容</p>
-                </div>
-            </aside>
-        </div>
-    </div>
     <!-- ═══ 皮肤管理（HI-METAL）═══ -->
     <div class="skins-view" id="skins-view" style="display:none;">
         <div class="p-toolbar" id="sk-toolbar">
