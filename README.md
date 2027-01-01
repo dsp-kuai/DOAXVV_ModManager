@@ -82,7 +82,7 @@ pyinstaller DOAXVV_ModManager.spec
 `spec` 中的 `hiddenimports=['core.capture']` 不可删除，否则截屏功能在发行包中找不到模块。
 `datas` 需包含 `templates`、`static`、`data/official` 三项。
 
-最新发行包见本仓库 **Releases**：`DOAXVV_Mod管理器 20261214-P7.exe`。
+最新发行包见本仓库 **Releases**：`DOAXVV_ModManager_20270102-P8.zip`（含 `DOAXVV_ModManager_20270102-P8.exe` 与本文档）。
 
 ---
 
