@@ -709,15 +709,28 @@
     document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
   }
 
-  window.toggleLang = function () {
-    lang = lang === "en" ? "zh" : "en";
+  function setLang(next, persist) {
+    if (next !== "en" && next !== "zh") return;
+    const changed = lang !== next;
+    lang = next;
     localStorage.setItem("mm_lang", lang);
     if (lang === "en") applyDom(document.body);
     else restoreDom(document.body);
     updateButton();
-    if (typeof window.showToast === "function") {
+    if (persist) {
+      nativeFetch("/api/lang", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lang: lang }),
+      }).catch(function () {});
+    }
+    if (changed && typeof window.showToast === "function" && persist) {
       window.showToast(lang === "en" ? "Language: English" : "语言：简体中文", "success");
     }
+  }
+
+  window.toggleLang = function () {
+    setLang(lang === "en" ? "zh" : "en", true);
   };
 
   // Translate native dialogs as well.
@@ -750,11 +763,20 @@
   function init() {
     const qs = new URLSearchParams(location.search).get("lang");
     if (qs === "en" || qs === "zh") {
-      lang = qs;
-      localStorage.setItem("mm_lang", lang);
+      setLang(qs, true);
+    } else {
+      // Fast local hint (avoids Chinese flash), then reconcile with the
+      // persisted server-side choice — WebView2 profiles may not survive
+      // restarts of a PyInstaller onefile exe.
+      updateButton();
+      if (lang === "en") applyDom(document.body);
+      nativeFetch("/api/lang").then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d && (d.lang === "en" || d.lang === "zh") && d.lang !== lang) {
+            setLang(d.lang, false);
+          }
+        }).catch(function () {});
     }
-    updateButton();
-    if (lang === "en") applyDom(document.body);
     mo.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
 

@@ -24,7 +24,7 @@ from core.preview import PreviewHandler
 from core.installer import ModInstaller
 from core.vault import VaultManager
 from core.skins import SkinManager, normalize_char_name
-from core.i18n import localize_json_response
+from core.i18n import localize_json_response, get_lang, set_lang
 
 # Resource base: normal source dir, or PyInstaller onefile extraction dir
 if getattr(sys, "frozen", False):
@@ -118,6 +118,20 @@ def suggest_vault_dir() -> str:
 @app.route("/")
 def index():
     return render_template("index.html", cc_dir=str(config.cc_dir) if config.cc_dir else "")
+
+
+# ── API: Persisted UI language ───────────────────────────────────
+@app.route("/api/lang")
+def api_lang_get():
+    return jsonify({"lang": get_lang()})
+
+
+@app.route("/api/lang", methods=["POST"])
+def api_lang_set():
+    lang = (request.json or {}).get("lang", "zh")
+    if lang not in ("zh", "en"):
+        return jsonify({"error": "Invalid language"}), 400
+    return jsonify({"lang": set_lang(lang)})
 
 
 # ── API: Statistics ──────────────────────────────────────────────

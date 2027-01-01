@@ -209,9 +209,39 @@ def list_dds(folder: Path) -> List[str]:
     return sorted(files)
 
 
-# ── 哈希表读取 ────────────────────────────────────────────────────
-# 顺序很重要：键位按角色出现顺序分配。这里以「哈希表.txt」的行序为准
-# （与已验证可用的 SkinSwitch.ini 一致），值优先取更新的 hash_table.json。
+# ── 哈希表读取 / 从角色 ini 生成 ────────────────────────────────────
+# 顺序很重要：键位按角色出现顺序分配，优先沿用「哈希表.txt」的行序。
+# 不是每个人都带哈希表文件，但只要有角色 ini，[TextureOverride<Char>]
+# 里就有真实的 `hash = xxxxxxxx`，所以以角色 ini 为权威来源补齐/生成。
+_HASH_LINE = re.compile(r"(?m)^\s*hash\s*=\s*([0-9a-fA-F]{6,16})\s*$")
+
+
+def _hash_from_ini(ini_path: Path) -> str:
+    """Extract the body texture hash declared in a character ini."""
+    try:
+        txt = ini_path.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return ""
+    section = ""
+    fallback = ""
+    for line in txt.splitlines():
+        s = line.strip()
+        m = _CHAR_INI_SECTION.match(line)
+        if m:
+            section = m.group(1).strip()
+            continue
+        if s.startswith(";"):
+            continue
+        hm = _HASH_LINE.match(line)
+        if hm:
+            val = hm.group(1).lower()
+            if section.lower().startswith("textureoverride"):
+                return val
+            if not fallback:
+                fallback = val
+    return fallback
+
+
 def read_hash_table(skins_dir: Path) -> Dict[str, str]:
     values: Dict[str, str] = {}
     order: List[str] = []
@@ -236,7 +266,8 @@ def read_hash_table(skins_dir: Path) -> Dict[str, str]:
         break
 
     j = skins_dir / "hash_table.json"
-    if j.is_file():
+    json_found = j.is_file()
+    if json_found:
         try:
             data = json.loads(j.read_text(encoding="utf-8"))
             if isinstance(data, dict):
@@ -249,7 +280,46 @@ def read_hash_table(skins_dir: Path) -> Dict[str, str]:
         except Exception:
             pass
 
-    return {k: values[k] for k in order}
+    # 权威来源：从每个角色自己的 ini 提取 hash（无哈希表时据此生成一份）。
+    ini_hashes: Dict[str, str] = {}
+    try:
+        for d in sorted(skins_dir.iterdir(), key=lambda p: p.name.lower()):
+            if not d.is_dir() or d.name.startswith("."):
+                continue
+            ini = d / f"{d.name}.ini"
+            if not ini.is_file():
+                cands = sorted(d.glob("*.ini"))
+                ini = cands[0] if cands else None
+            if not ini:
+                continue
+            h = _hash_from_ini(ini)
+            if h:
+                ini_hashes[d.name] = h
+    except OSError:
+        pass
+
+    for name, h in ini_hashes.items():
+        if name not in values or values[name] != h:
+            values[name] = h
+        if name not in order:
+            order.append(name)
+
+    result = {k: values[k] for k in order}
+
+    # 没有哈希表文件，或 ini 里的 hash 与现有文件不一致时，生成/同步一份
+    # hash_table.json，供用户和其他工具直接查看使用。
+    if result:
+        try:
+            old = json.loads(j.read_text(encoding="utf-8")) if json_found else None
+        except Exception:
+            old = None
+        if old != result:
+            try:
+                j.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+            except OSError:
+                pass
+
+    return result
 
 
 # ── 手动切换键：一律以各角色 ini 的 [KeySwitch] 为准 ─────────────────
@@ -748,6 +818,7 @@ class SkinManager:
         self.state: Dict[str, int] = dict(state or {})
         self._chars: List[dict] = []
         self._hash: Dict[str, str] = {}
+        self._hash_source: str = ""
         self._names: Dict[str, Dict[str, str]] = {}
         self._chords: Optional[Dict[str, Dict[str, List[int]]]] = None
         self._scanned = False
@@ -1019,7 +1090,15 @@ class SkinManager:
         if not self.valid():
             return self._chars
 
+        had_table = (self.skins_dir / "hash_table.json").is_file() or any(
+            (self.skins_dir / n).is_file()
+            for n in ("哈希表.txt", "哈希表.TXT", "hash_table.txt")
+        )
         self._hash = read_hash_table(self.skins_dir)
+        self._hash_source = (
+            ("hash_table.json" if (self.skins_dir / "hash_table.json").is_file() else "哈希表.txt")
+            if had_table else "角色 ini 自动生成"
+        )
         self._load_names()
 
         # 角色顺序：优先哈希表顺序（与已生成的 ini 一致），缺失的按目录名补在后面
@@ -1183,7 +1262,9 @@ class SkinManager:
             "chord_assigned": ch["assigned"],
             "chord_free": ch["free"],
             "chord_map": str(self._chord_map_path() or ""),
-            "hash_source": "hash_table.json" if (self.skins_dir and (self.skins_dir / "hash_table.json").is_file()) else "哈希表.txt",
+            "hash_source": self._hash_source or (
+                "hash_table.json" if (self.skins_dir and (self.skins_dir / "hash_table.json").is_file()) else "角色 ini 自动生成"
+            ),
         }
 
 

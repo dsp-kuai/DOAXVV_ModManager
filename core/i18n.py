@@ -4,6 +4,8 @@ Only informational message fields of API responses are translated; mod titles,
 file paths and character names are never altered.
 """
 import json
+import os
+from pathlib import Path
 
 EN = {
     "仓库不能放在游戏目录内部（含 Mods / Costumes），否则游戏会持续扫描导致变慢": "Vault cannot be inside the game folder (including Mods / Costumes), or the game will scan it continuously and slow down",
@@ -131,3 +133,39 @@ def localize_json_response(resp):
     except Exception:
         pass
     return resp
+
+
+# ── Persisted UI language preference ─────────────────────────────────
+# WebView2 may use a fresh profile for a PyInstaller onefile exe, so
+# localStorage alone is not reliable across restarts. Store the choice in
+# a small JSON file under %APPDATA% (fallback: home directory).
+def _lang_file() -> Path:
+    appdata = os.environ.get("APPDATA")
+    base = Path(appdata) / "DOAXVV_ModManager" if appdata else Path.home() / ".doaxvv_mod_manager"
+    return base / "lang.json"
+
+
+def get_lang() -> str:
+    """Return persisted language ('zh' or 'en'); first run defaults to 'zh'."""
+    try:
+        p = _lang_file()
+        if p.is_file():
+            data = json.loads(p.read_text(encoding="utf-8"))
+            if isinstance(data, dict) and data.get("lang") in ("zh", "en"):
+                return data["lang"]
+    except Exception:
+        pass
+    return "zh"
+
+
+def set_lang(lang: str) -> str:
+    """Persist language choice and return it."""
+    lang = lang if lang in ("zh", "en") else "zh"
+    try:
+        p = _lang_file()
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps({"lang": lang}), encoding="utf-8")
+    except Exception:
+        pass
+    return lang
+
