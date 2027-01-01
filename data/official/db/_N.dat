@@ -1,0 +1,43 @@
+Niagra (N)
+ib: c7bd312c,b2010b1f,8737be88, ca9e2ac0,ab2289f6,24b7fbc5, c7bd312c,bf95b571,65cfd95d
+vb0: 5d3fddc4,6fc6edd3,3b2d0403, 3bcacb13,4e0f129a,fac87413, 794af83f,adda0dfc,041bb3fb
+texture: 0045993c
+
+Scallops (N)
+texture: 1070f73a, 50d12639, aa086c75
+ib: 7fa291d5, f18874ad
+vb0: 168349d8, 07afc5b7
+
+Scallops (SR)
+ib: 85253aec, 4a54ec05
+vb0: 347205fa, a7cb3c47
+texture: 03272a18, 1b99cbfa
+
+Scallops (N, SR)
+ib: 34f9311e
+vb0: 28be0bc1
+
+Decuple (N)
+ib: 0d097acb, 83fb2045, a511d394
+vb0: 11813682, fa853217, 2aa2584e
+texture: 58cec044
+
+Popcorn (N)
+ib: 619355fa, 5b7fa4af, e6a989d8
+vb0: 21b1e61b, d9a8dd91, ed552c53
+texture: abc0738e
+
+Savanna (N)
+texture: b5a1042f
+
+Amazoness (N)
+texture: 67f6902a
+
+Savanna (N) or Amazoness (N)
+ib: e14aa157, 3c26445b, 0c94322c
+vb0: 73de71e8, 584833cf, faac6548
+
+Peanut (N)
+ib: 47de5934, 83deacc1, 64d6bf67
+vb0: a1645b6e, 505ac17b, 6b04a62d
+texture: c0a7a13c

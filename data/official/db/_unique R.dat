@@ -1,0 +1,70 @@
+Shrine Maiden (R)
+ib: f96f1eb3,9287a782, 8e749b92,062c2b96, a4bfdb97,415c95bd
+vb0: 41eec517,41f89cd2, fcfdd59c,41cf086c, 310dbd25,467a7055
+texture: ef997d5d,b0d4a85a, 44cab4a6,ed94f5f4
+
+Blue School Swimsuit (R)
+texture: ef905d73, 47acd064
+
+Red School Swimsuit (R)
+texture: 01b80cd0, ff96b99d
+
+White School Swimsuit (SR)
+ib: 14689576
+vb0: 66cd0515
+texture: 6f7c019b, e208c4a3, c04606d2
+
+School Swimsuit (R)
+ib: dc1ef500, 74e50d01, 0ceb91b3
+vb0: a8a64ffe, 88051d4e, 5425d68b
+
+Innocence B (R)
+texture: 66258a58
+
+Innocence E (SR)
+texture: ab1e1d27
+
+Innocence F (SR)
+texture: 284f5b84
+
+Innocence B (R) or Innocence (Leifang SR)
+texture: d03991a2
+
+Innocence (R, SR)
+ib: cc9002ff, 4c8130dc, 97b98060
+vb0: 18727113, 4199e275, d7f72498
+
+Aroma C (R)
+texture: 8b8a6b10
+
+Aroma I (R)
+texture: 26e5c1a8
+
+Aroma A (SR)
+texture: 5365f489
+
+Aroma D (SR)
+texture: f9d9cc47
+
+Aroma (R, SR)
+ib: e89b5e67,e68c01fd,c92384c6, 9ff195af,5e63f46c,057d8119, fc12cd42,69a1a1fa,211b0a3d
+vb0: 185d6bb7,9e089324,531115e5, 677d40cb,eca26a2f,85177f55, 3cfe44b7,303da674,50b04688
+
+Hercules (R)
+ib: f7db242a
+vb0: 02126730
+texture: 9f70f0e6
+
+Cygnus (SR)
+texture: 7b8c1a53
+
+Centaurus (Nagisa SR)
+texture: 32a13dcf
+
+Cygnus (SR) or Centaurus (Nagisa SR)
+ib: ee230791
+vb0: 7a1f99a9
+
+Cygnus (SR) or Hercules (R)
+ib: 4b96a7c1, aa5f2ee8
+vb0: 57082326, 3ce9ed29

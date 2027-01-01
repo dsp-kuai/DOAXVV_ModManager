@@ -1,0 +1,114 @@
+Green Bloomers (Luna SR)
+texture: 13a8f885
+
+School Bloomers (SR)
+ib: d5fe0da2, c7fd2e7d, 93a3e3d2
+vb0: 3dadad82, 814c0c01, 49b9890b
+texture: fed84423, 52dd0286, d808e0c5
+
+Schoolgirl (SR)
+ib: 6ba6011f,1c1b6bd7, fa0e86ec,1c1b6bd7, 584b3d6b,2908a3cc
+vb0: 5a84b8ee,b811f803, 3de814f8,166826b7, 514b43ed,7f82f458
+texture: 7c203d03,4ba34942,25071391, b9ee2764,b1f43d12,8fd18958
+
+For You (SR)
+texture: aaec0f53,cf7ffa00,3ee33f96
+
+For You (SSR)
+texture: 01e5c512,379288c7,33b13283
+
+For You (SR, SSR)
+ib: e9ee0e71, f9c9c119, ec748a17
+vb0: 4d0fcf69, 3b20a3d0, c3fce6ce
+
+Bamboo Shoot B (SR)
+ib: 9604a946,8ca5bc65
+vb0: ee6bfcaa,297a674a
+texture: 656c6de6,9ea0f8e1
+
+Bamboo Shoot C (SR)
+texture: 44c91f3f,ad9c457c
+
+Bamboo Shoot E (SR)
+texture: 991d1c60,a7214f94
+
+Bamboo Shoot F (SR)
+texture: ba1b5eb9,41fe8327
+
+Bamboo Shoot A (SSR)
+texture: a4249537,679938d9
+
+Bamboo Shoot H (SR)
+texture: 6dabb1a6,8e34343a
+
+Bamboo Shoot (SR, SSR)
+ib: fcdf8937,762eafca, 8a5bbcb9,2b2a7ee7,e94e4cb0, 7af16f13,85d6ca66
+vb0: a39405ee,3dd277e7, 44062ee7,05ea8877,9bd9cf8c, 60cb421b,e51e2be9
+
+Yellow Flower Bikini (SR)
+texture: 5b9efb3b,e592c8ad,7857727e
+
+Pink Flower Bikini (SR)
+texture: 823be1b9,51e18956,4545f7ef
+
+Blue Flower Bikini (SR)
+texture: 0f41415a,f35a4f19,fcfcdf57
+
+Flower Bikini (SR)
+ib: 73442839, ec648484, 588a0c11
+vb0: 03b6eb71, fe8e5fb4, 1ac0d257
+
+Night Fog (SR)
+ib: 0bddcf9c, 376fdd28, f8ce0f8b
+vb0: b9e4288d, a86333cf, c6709a32
+texture: 06f17c0a,d209f654
+
+Dragonfruit (SR)
+ib: 3f23d7bf, 24649276
+vb0: 5d6a29d2, 87408142
+texture: 1da6355c,c5b957d4
+
+Acai (Kokoro SR)
+texture: 9dd9f6db,4eaa9100
+
+Dragonfruit (SR) or Acai (Kokoro SR)
+ib: 4b5b2516
+vb0: d0f8cbcf
+
+Summer Dress (SR)
+ib: 9169ef01, 6bb7e356, ec63533a
+vb0: 466d65be,530b36bf, c2165111, f5e83eea
+texture: d58aa8d2,839d3d8e,0fadc22b,39d72e97, 6aa9c6e7,5c1cf5e4, 553906bd,87653d03,912e47f2,7b81b3a2
+
+Strawberry (SR)
+texture: 593c46d3
+
+Muskmelon (SR)
+texture: 0bb4fb16
+
+Syringe Print (Sayuri R)
+texture: dca365dc
+
+Strawberry (SR) or Muskmelon (SR)
+ib: 7b65321a, 61f21a16, 8e6bab06
+vb0: 30073a79, 9db1febf, 4fcc0435
+
+Biscuit (SR)
+ib: ef24e126, 9b417c30, 66641592
+vb0: 5d60268e, 26804c73, eb2c5bfe
+texture: 76772d32,36c56a93,9669c95b,f189e931,b4907d2a,27bc583a,93d9ec35,46078f9a,36286339
+
+Santa Claus A (SR)
+ib: d3b063aa, bdd3b29f, dd83cdf7
+vb0: c36151d3, f05f8931, 9565aebf
+texture: bc8816e7,d79dc2ba,0e4031d1,75400e3f
+
+Santa Claus I (SR)
+ib: a0d4fe4f, 0c122a45, 4de2cd83
+vb0: 5b25c2db, dae4d4ab, f05f3201
+texture: 63652a1a,268b05f3,be7d3631,c97f0ce5
+
+New Year (SR)
+ib: f13a0cb0,16e6f0b9, 4b579ee4,6ea4d072, ac0eff70,43cc76b4
+vb0: bba1c338,0d8e639b, af04250a,47041d64, dec59eec,0a5a6fe1
+texture: 1497cb84,218ed745,d308e2b5,cb4b2243

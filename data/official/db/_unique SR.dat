@@ -1,0 +1,201 @@
+Blossom (Kasumi SR)
+texture: cf09174e,41400394
+
+Lacquer Tree (Kasumi SR)
+texture: 2b9454f6,a3d372a3
+
+Lapis (Kasumi SR)
+ib: fcbc8b95
+vb0: 2aa43ceb
+texture: f54fe957,0bbcef7c,804eb51f
+
+Lacquer Tree (Kasumi SR) or Blossom (Kasumi SR)
+ib: 1404c6a7
+vb0: 51d8988b
+
+Lapis (Kasumi SR), Lacquer Tree (Kasumi SR) or Blossom (Kasumi SR)
+ib: 5ba7ed98,43ec72a7
+vb0: afa1cd85,8d7cb292
+
+Crimson Punk (Marie SR)
+texture: ffd12517,1c09476f
+
+Blizzard Punk (Marie SR)
+texture: 080502a6,971218c0
+
+Voltage Punk (Marie SR)
+texture: 5ef73418,a35e760c
+
+Punk (Marie SR)
+ib: 67a8ee3f,563b4e72
+vb0: ad6604e1,12152596
+texture:287ed409
+
+Purple Blazer (Honoka SR)
+ib: 5118ccf6
+vb0: 9714884d
+texture: e8fefe3f,1b83adcb,7306c411,31fad9d6
+
+Green Blazer (Honoka SR)
+ib: 4ebb740e
+vb0: bac1d75b
+texture: 127c137e,a157114b,e6968d99,3e888754
+
+Blazer (Honoka SR)
+ib: 03bf6e29
+vb0: 3906c323
+
+Cardamom (Honoka SR)
+ib: aee2f9ff
+vb0: 0f1764e6
+texture: 16529995
+
+Cow T-Shirt (Honoka SR)
+ib: 866d7e92
+vb0: 7b10989a
+texture: 08fc84f3,ac40b2fe,1c202d6d
+
+Royal Butterfly (Ayane SR)
+texture: 394e87a8,2273658f,2b8ba7ea
+
+Mauve Butterfly (Ayane SR)
+texture: fed63b5f,d67601c0,2b8ba7ea
+
+Midnight Butterfly (Ayane SR)
+texture: 98510e98,fe38d2e7,7be4a872
+
+Butterfly (Ayane SR)
+ib: beba16b0,be769c8e
+vb0: cab9551c,f6276575
+
+Rusalka (Ayane SR)
+ib: 0855b809
+vb0: fdc0b480
+texture: fd9072ac
+
+Graphite Bodysuit (Nyotengu SR)
+ib: bab463ce
+vb0: e767b0e2
+texture: 627c02cd,ea640ba4
+
+Mist-White Bodysuit (Nyotengu SR)
+ib: bab463ce
+vb0: 917f949d
+texture: ff6ce477,e46788b7
+
+Wine-Red Bodysuit (Nyotengu SR)
+ib: 845b8a0c
+vb0: 4f305a80
+texture: 195c1b3b,f0fe0fc6
+
+Kurama (Nyotengu SR)
+ib: d5875d4f
+vb0: 7231c910
+texture: bf9ddcfd
+
+Midnight Rock (Kokoro SR)
+texture: 1a059d00,610906fc,d2869671
+
+Ocean Rock (Kokoro SR)
+texture: 22a6f2f7,0da39cbe,67a6c3c4
+
+Molten Rock (Kokoro SR)
+texture: 1297fc0a,9e64278e,d2869671
+
+Rock (Kokoro SR)
+ib: 121e2f80
+vb0: 66cec2c4
+
+White Bear (Hitomi SR)
+texture: ba833531,f858db15,c22fe7f2
+
+Blue Bear (Hitomi SR)
+texture: fda39e37,66368b09,824a9f66
+
+Bear (Hitomi SR)
+ib: 4f17045a,4b777356
+vb0: 875ee75a,61a15597
+
+Lacerta (Hitomi SR)
+ib: 2c79ea10
+vb0: 130cecac
+texture: 35e40438
+
+Jeans (Hitomi SR)
+ib: ba1b1010,8ff0cf91
+vb0: 8b013404,6e69eed1
+texture: a7fad3b3,8842e17e
+
+Noble Black (Helena SR)
+ib: 33040770,9d296d97
+vb0: a3e75220,808be6b8
+texture: 35d22f34,5313c2e5
+
+Noble Navy (Helena SR)
+texture: 95112ed2,8a10cccc
+
+Noble Bordeaux (Helena SR)
+texture: 393ade05,f10efbd9
+
+Noble Navy (Helena SR) or Noble Bordeaux (Helena SR)
+ib: f6d8698f,9d296d97
+vb0: 10d5940b,bf199f6e
+
+Nicolaschka (Helena SR)
+ib: b9cb0353
+vb0: 5f4721aa
+texture: 69ffcd96
+
+Vermillion Dance (Momiji SR)
+texture: 29c245e0
+ib: 118f51cb
+vb0: ff60f701
+
+Snow Patch (Momiji SR)
+texture: 74d7ea31
+
+Divine Wisteria (Momiji SR)
+texture: fe4d7ce7
+
+Snow Patch (Momiji SR) or Divine Wisteria (Momiji SR)
+ib: 9f75f373
+vb0: a996c266
+
+Vermillion Dance (Momiji SR), Snow Patch (Momiji SR) or Divine Wisteria (Momiji SR)
+ib: 2d1cc27e,0a572cd4
+vb0: 5424bee7,32f8fd4a
+
+Sea Breeze (Momiji SR)
+ib: 8fd79e49
+vb0: 9da0c8ee
+texture: 1cef467e
+
+Yellowtail Clownfish (Misaki N)
+ib: 5999758d,2b65da04,1c2cc59d
+vb0: ef2af4b1,8db2e568,78c5879a
+texture: 3812caa7,6e4b7916
+
+Vest (Misaki SR)
+ib: b0521b7e,20d176da
+vb0: c013ede4,68d07650
+texture: 65ed41c5,ba343118,7e9c9cbe
+
+Mills Mess (Misaki SR)
+ib: 285f8ead
+vb0: 1aaaafa7
+texture: 8c3daea5
+
+Green Sleet (Luna SR)
+ib: 3a81767e
+vb0: e403e9fe
+texture: d0f6883c
+
+Blouse (Leifang SR)
+ib: f814dbfc
+vb0: 8b58605b
+texture: f3d5f493,9deec8d3
+
+Mellow (Nagisa SR, Patty SR)
+ib: e81d047d, 5a4cd817
+vb0: 8b13e187, b5f1e9bd
+texture: d44443d7

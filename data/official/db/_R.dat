@@ -1,0 +1,206 @@
+Leprechaun (Monica SR)
+texture: d94b7863
+
+Hippogriff (R)
+texture: ce6e6e4c
+
+Titania (R)
+texture: 24d40f35
+
+Titania (R), Hippogriff (R) or Leprechaun (Monica SR)
+ib: f91fd128, f08a53c9, 5b0eccee
+vb0: fa9e5a6c, eaafe509, e92faa48
+
+Pixie (R)
+ib: 75b96426, c4530910, 6ee4b8f5
+vb0: b94205a3, e985ff55, 38f41285
+texture: 191f0e66
+
+Daiquiri (R)
+ib: 887cfb20, 05f21fc6, c9ab4f76
+vb0: 05778055, 75b36fcb, 90ccb969
+texture: 8ab34004, 9faa3cf6
+
+Gin Buck (R)
+ib: 31c78392, 3856858e, 17d61136
+vb0: fb55326f, d900c071, 0ff48380
+texture: 760d6120
+
+Champs Elysees (R)
+ib: 9a368391,82bd8549, 5cb4afb9,397f9162, f948215c,c3b56d26
+vb0: 74c9dd43,540ce231, 99151040,f205f2e9, 98473010,76001b36
+texture: a1f781ee,5159f91b, 2141375a,52735696, e4b2b172
+
+Cumin (R)
+ib: 40828df6, 301b5d65, b10f086e
+vb0: 19367fa8, a20ce432, 5d6fd5a3
+texture: 4971c6f7
+
+Lemongrass (R)
+ib: cac497a9, 10391fab, 4ec6f71b
+vb0: b8cf9119, eafc6584, 2506ee4c
+texture: b487b17a,671d3625
+
+Sage (R)
+texture: 64143089
+
+Marjoram (SR)
+texture: 1d34aa27
+
+Oregano (Sayuri SR)
+texture: 4b15845a
+
+Sage (R), Marjoram (SR) or Oregano (Sayuri SR)
+ib: ab615086, a19b72aa, dbc972df
+vb0: 93496e1d, 6086199e, cb82fb4b
+
+Puppis (R)
+texture: 603d7305
+
+Marlin (R)
+texture: 75f9c31e
+
+Puppis (R) or Marlin (R)
+ib: 594da588,eb5077b4, f786dc9d, a30b1acb
+vb0: 6d4af7f7,d59a59e0, 8afaf161, 2cb2ad94
+
+Scorpius (R)
+ib: 73ef6612
+vb0: e8c5414c
+texture: 933e0025, e00be134
+
+Equuleus (SR)
+ib: fc459754,81e366ef
+vb0: fe92b01f
+texture: 9b5831f3
+
+Scorpius (R) or Equuleus (SR)
+ib: 96793be1, 81a4575f 
+vb0: 69c40dc5, f7f0e724
+
+Auriga (R)
+ib: aab6082b, 03d3dd02, f8190ba2
+vb0: e2fe2c72, 316907c9, 77c61587
+texture: ce81327e, 72bebd62
+
+Orchid (R)
+ib: bf09a88c, 84c1f66f, 9f7b762d
+vb0: f1da5d2f, dcfdb900, 819cbb56
+texture: 04ec12ef,00a9984b
+
+Lily (R)
+ib: 23fe6da1, e92fabe9, 306b7b5e
+vb0: 9dafb95a, 1e65b210, 39ecc53b
+texture: 598309a4
+
+Daffodil (R)
+ib: a084b741,591232a0,c1de8464, e0115322,b6e15764,a2b1520e, f1d07182,aa555fca,6e8b467d
+vb0: 300ec295,636d6093,21967b03, 60365f5e,22a7a5fa,a7a0e68f, 4da0f39e,29a15cc2,35cc8b97
+texture: c2e20154,e3558adb
+
+Loquat (R)
+ib: ade9ee4b, f205d51b, be20fba5
+vb0: 447d42ff, 7a59d1ff, 3b9f341c
+texture: d65aa7d0
+
+Fig (R)
+ib: 35aa58e9, 57343517, b832b3bf
+vb0: b0bf94ea, 08e32200, 5a39a1f3
+texture: 0f880bca
+
+Tamarillo (R)
+ib: e25c102e,53b32948, af738172,77ad5dfb, e25c102e,d2b8e6c1
+vb0: cf15ab61,39b59118, 2bf2c58b,aa99993f, fa995f60,5c7e57c5
+texture: 939483d8,a3daa0f3
+
+Himalayan (R)
+ib: cd340416, 58204361, 33f8b08b
+vb0: 84a1733e, fbef9d75, 5b0f31f0
+texture: 15b94616
+
+Ragdoll (R)
+texture: 62f8c9b6
+
+Ragamuffin (Kanna SR)
+texture: 16518521
+
+Ragdoll (R) or Ragamuffin (Kanna SR)
+ib: 172f46e3, d05991e1, cd04bd3b
+vb0: 019413dd, 2f0608c7, d60e87a8
+
+Russian Blue (R)
+texture: 8dfb90b8,d3e0bfcf
+
+Abyssinian (SR)
+texture: 9d03f8ce,f6452c9e
+
+Russian Blue (R) or Abyssinian (SR)
+ib: fefa049d,def986a2,ca925376, b6e60d8a,815aaf37,103e3f22, f79db0b6,edf8f7a6,57ee940c
+vb0: 79a965b2,b6801aaa,b43da426, f4ce04b7,78ebd438,9c53253c, a7970e7b,6ae5fc63,22aa2e2b
+
+Will-o-the-Wisp (R)
+ib: a725f443, 14e9f789, a6a4164c
+vb0: b91dbbdc, dbbc03f1, fbec7478
+texture: bed483d8
+
+Blood Moon (R)
+texture: 65d783be
+
+Aurora (SR)
+texture: 9a356089
+
+Blood Moon (R) or Aurora (SR)
+ib: b904b342, e4c3cc04, bbe9e3e0
+vb0: 87a9bffe, f93442ba, b36a590c
+
+Dawn (R)
+ib: bf202944
+vb0: ab8138c5
+texture: fb44df9c
+
+Cumulus (SR)
+ib: bf741f7e
+vb0: b8d1fba9
+texture: 11e7b831
+
+Dawn (R) or Cumulus (SR)
+ib: 337ee27f, c09e96b5
+vb0: 4c3e3a16, 74e6bb2d
+
+Hotaka (R)
+ib: fc4e87d1, bfd420dd, 20fb8fa1
+vb0: b75e74a3, 481a4e67, f6d4b67b
+texture: b87cd632
+
+Takao (R)
+texture: 90ebf86a,e4dd977f
+
+Dewa (SR)
+texture: 0b7f20ab,6e5f14d2
+
+Takao (R) or Dewa (SR)
+ib: 7bec57b0, f96be033, ecf3a35b
+vb0: 2ae32a94, 1dd4ab14, 31bbb925
+
+Fuji (R)
+ib: 243c60c7, 7ecd749b, cc1f7e14
+vb0: 6260d301, 0e179d71, f30a870c
+texture: 3886ef7d
+
+Whirlwind (R)
+ib: 893ed038
+vb0: 227b4cd3, c1070179, 3e0105de
+texture: 22844a4d
+
+Whirlwind (SR)
+ib: 4f50691e
+vb0: c4aefdb2, 7de22014, 7be01517
+texture: 19da2f08
+
+Whirlwind (R, SR)
+ib: 476a46e1, d40ea7b4 
+
+Waffle (R)
+ib: 8ce2b77f, 46aaf8b8, 7891f710
+vb0: 582447d2, 76c0e7fb, 6a1b9650
+texture: 1390c2e7

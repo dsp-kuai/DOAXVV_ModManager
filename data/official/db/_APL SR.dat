@@ -1,0 +1,93 @@
+Crater (Hitomi SSR)
+texture: c42e957b,2a0ea9c1,1232e3dd
+
+Lyra (SR)
+ib: 30db61a1, 5f4d7114
+vb0: 4afe434b, 15d09ae3
+texture: 6633cf8c,c4485b7d,d7fb8af1, 56d35fc6,b435b25e,4853f32c
+
+Lyra (SR) or Crater (Hitomi SSR)
+ib: b42642c3
+vb0: 8dca55c5
+
+Margarita (Kasumi SSR)
+texture: 9ac52400,81a1fc72,b1fc9c16
+
+Martini (SR)
+ib: cbb481b6,8e9ce9c3,2e94ce72, e3a4a69e,d34d8ef3,2e94ce72
+vb0: ce81df96,12da600d,2f74a207, 75be38fa,13b64597,97e3bd40
+texture: 8583e384,81a1fc72,1fa2fa32
+
+Martini (SR) or Margarita (Kasumi SSR)
+ib: 3a9dd454,009e3d85
+vb0: 34014952,51511ee7
+
+Mint (SR)
+texture: 33f10707
+
+Fennel (SR)
+texture: dd3c1cf6
+
+Mint (SR) or Fennel (SR)
+ib: a1f67bc8, 32db7371, 31663148
+vb0: 6378e680, dfb04ca7, 71972332
+
+Sylph (SR)
+ib: 1db1e1d3, 884d4154, d89b0d80
+vb0: 0367c699, 2a9eb19a, cda8fe7a
+texture: 142bf8d6
+
+Macchiato D (SR)
+texture: 136d2a36
+
+Macchiato E (SR)
+texture: 37aa1db1
+
+Macchiato (SR)
+ib: f1548cf4, a395b317, ff18a155
+vb0: 699be544, 7a570a08, e76e9178
+
+Macchiato Rabbit (SR)
+ib: f4bdf30b, fe0efbc9, 3746a182
+vb0: fafb33a2, b195d473, acdab94d
+texture: 0e97c105, b631f842
+
+Labyrinth (SR)
+texture: 12b947f7
+
+Labyrinth (Tamaki SR)
+texture: 2e7662aa
+
+Labyrinth (Helena SSR)
+ib: ab372df5
+vb0: d005e1bb
+texture: 039cc6f6
+
+Labyrinth (SR, Tamaki SR)
+ib: 2e22e8dc, debebf3b, 5a9b41be
+vb0: 927f9bb1, b487ec48, 34535b51
+
+Yukata (SR)
+ib: d5d3198e, cf2b4973, bc9249dd
+vb0: a4383a00, 7f0e685c, 9fa7f497
+texture: 701d8c62,4a310160,a2a642cb, 9cc90b10,bf0f3993,01a8f4ed
+
+Hidaka (SR)
+texture: fa83bec1
+
+Ishikari (SR)
+texture: 60e95800
+
+Ishikari (SR) or Hidaka (SR)
+ib: b3470ff7, 5a2c2a86, 6c3301e0
+vb0: 4a11ad96, 4de9d813, 544de80d
+
+Bombay (SR)
+ib: cf7f3a80,5c97c38b, ef5428dd, 9b43092d,2ec08d35
+vb0: 2672eacc,889391db, 7d06cabd, a9d26d0e,a9fd0eab
+texture: 06bbe594
+
+Pumpkin (SR)
+ib: 52c594bb, bf6232f9, 26d5310a
+vb0: 3902a3bb, b83f1dac, 058bed33
+texture: 04a187c8,47b02ce2

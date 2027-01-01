@@ -1,0 +1,17 @@
+Normal Bikini (N)
+ib: 5066e4b1, 425617e9
+vb0: 6d9f207c, 70b83221, d4670b46
+texture: 85dd478f
+
+Golden Normal Bikini (N, SR)
+ib: 3728b2c4
+vb0: 6ba484e9, e30382dc, f5301a88
+texture: 75366d6b,5b17a440
+
+Collaboration Normal Bikini (SR)
+ib: 18bee40d, 2dc94100,3728b2c4,5066e4b1,3d4ccaf6, eb5128c2,da61f4d0,9263459d
+vb0: c0f17515,96939e17, 01a10c4c,e0f80284,9da6ad80,65110cf3, d9e7b6fc,95a362b4,dda8d69b
+texture: 85dd478f,4065a412,5bc3749d
+
+Normal Bikini (N, R, SR)
+ib: 3f3ff9f8

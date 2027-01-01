@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOAXVV CC Mod Manager</title>
+    <link rel="stylesheet" href="/static/css/style.css?v=20261214b">
+</head>
+<body>
+<div id="app">
+    <!-- ═══ Header ═══ -->
+    <header class="app-header">
+        <div class="p-brand">
+            <h3><span class="logo"></span>DOAXVV CC Mod Manager <span class="build-tag" title="界面版本">v20261213V</span></h3>
+            <span class="path" id="cc-path">{{ cc_dir }}</span>
+        </div>
+        <div class="p-stats" id="header-stats">
+            <div class="stat-chip"><span class="v" id="stat-total">—</span><span class="l">槽位</span></div>
+            <div class="stat-chip inst"><span class="v" id="stat-installed">—</span><span class="l">已安装</span></div>
+            <div class="stat-chip cyan"><span class="v" id="stat-empty">—</span><span class="l">空闲</span></div>
+            <div class="stat-chip warn" id="stat-dup-chip" title="重复安装的模组"><span class="v" id="stat-dup">0</span><span class="l">重复</span></div>
+            <div class="stat-chip"><span class="v" id="stat-size">—</span><span class="l">GB</span></div>
+        </div>
+        <div class="p-actions">
+            <div class="overflow-wrap">
+                <div class="hs-status" id="hotswap-status" title="点击展开 HotSwap 菜单">
+                    <span class="dot" id="hotswap-dot"></span>
+                    <span id="hotswap-text">HotSwap</span>
+                    <span class="hs-caret">▾</span>
+                </div>
+                <div class="dropdown-menu" id="hs-menu" style="display:none;"></div>
+            </div>
+            <button class="btn btn-accent-ghost" id="btn-mixmatch" title="打开混搭预设面板">🎨 混搭</button>
+            <button class="btn btn-accent-ghost" id="btn-vault" title="打开离线仓库（互换/存放暂时不用的模组）">🗄️ 仓库</button>
+            <button class="btn btn-primary" id="btn-install" title="安装新模组到槽位">📦 安装模组</button>
+            <div class="overflow-wrap">
+                <button class="btn btn-icon" id="btn-more" title="更多操作">⋯</button>
+                <div class="dropdown-menu" id="more-menu" style="display:none;">
+                    <button class="dropdown-item" id="btn-duplicates">🔍 重复检查</button>
+                    <button class="dropdown-item" id="btn-rescan">🔄 重新扫描</button>
+                    <button class="dropdown-item" id="btn-fix-paths">🛠 修复路径</button>
+                    <button class="dropdown-item" id="btn-phantom-remap" style="display:none;">👻 幽灵重映射</button>
+                    <button class="dropdown-item" id="btn-hotswap-expand" style="display:none;">⚡ 扩展热换</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ═══ View tabs ═══ -->
+    <div class="view-tabs" id="view-tabs">
+        <button class="view-tab active" data-tab="mods" onclick="switchTab('mods')">模组 <span id="tab-mods-count">—</span></button>
+        <button class="view-tab" data-tab="vault" onclick="switchTab('vault')">仓库 <span id="tab-vault-count">0</span></button>
+        <button class="view-tab" data-tab="modtree" onclick="switchTab('modtree')">Mod 管理 <span id="tab-modtree-count">—</span></button>
+        <button class="view-tab" data-tab="skins" onclick="switchTab('skins')">皮肤 <span id="tab-skins-count">—</span></button>
+    </div>
+
+    <!-- ═══ Toolbar ═══ -->
+    <div class="p-toolbar" id="mods-toolbar">
+        <div class="search-wrap">
+            <span class="icon">🔍</span>
+            <input type="search" id="search-input" placeholder="搜索模组名称或槽位号…（按 / 快速聚焦）" autocomplete="off">
+        </div>
+        <div class="seg" id="view-seg">
+            <button class="on" data-view="grid">网格</button>
+            <button data-view="list">列表</button>
+        </div>
+        <div class="filters">
+            <select id="filter-status" class="pill-select">
+                <option value="all">全部状态</option>
+                <option value="installed">已安装</option>
+                <option value="empty">空闲</option>
+                <option value="duplicates">仅重复</option>
+            </select>
+            <select id="filter-body" class="pill-select">
+                <option value="all">全部体型</option>
+                <option value="common">Common</option>
+                <option value="honoka">Honoka</option>
+                <option value="marie">Marie</option>
+            </select>
+            <span class="card-size-wrap" title="调整卡片大小（列数）">
+                <span class="card-size-icon">▦</span>
+                <input type="range" id="card-size" min="96" max="240" step="8" value="200">
+            </span>
+            <span class="result-count" id="result-count">—</span>
+        </div>
+    </div>
+
+    <!-- ═══ Main: mods view ═══ -->
+    <div class="main-content" id="mods-view">
+        <div class="slot-grid-container">
+            <div class="loading-overlay" id="loading-overlay">
+                <div class="spinner"></div>
+                <p class="loading-text">正在扫描 CC 目录...</p>
+                <p class="loading-sub" id="loading-sub">这可能需要几秒钟</p>
+            </div>
+            <div class="slot-grid" id="slot-grid"></div>
+        </div>
+
+        <div class="layout-resizer" id="layout-resizer" title="拖动调整详情面板宽度"></div>
+
+        <aside class="detail-panel" id="detail-panel">
+            <div class="detail-empty">
+                <div class="detail-empty-icon">📋</div>
+                <p>点击左侧槽位查看详情</p>
+                <p class="detail-empty-sub">支持 ← → 方向键切换 · 按 / 搜索</p>
+            </div>
+        </aside>
+    </div>
+
+    <!-- ═══ Main: vault view ═══ -->
+    <div class="vault-view" id="vault-view" style="display:none;">
+        <div class="vault-config" id="vault-config">
+            <div class="vault-config-row">
+                <span class="vault-config-label">仓库文件夹</span>
+                <span class="vault-config-path" id="vault-path">未设置</span>
+                <button class="btn btn-secondary btn-sm" onclick="pickVaultFolder()">📂 更换</button>
+                <button class="btn btn-secondary btn-sm" onclick="openVaultRoot()" title="在资源管理器中打开">📁 打开</button>
+            </div>
+            <div class="vault-unsafe-warn" id="vault-unsafe-warn" style="display:none;">
+                <span class="vault-warn-icon">⚠</span>
+                <span class="vault-warn-text" id="vault-unsafe-text">当前仓库位于游戏目录内，会被游戏持续扫描导致变慢。</span>
+                <button class="btn btn-sm" onclick="relocateVault()">一键搬到游戏目录外</button>
+            </div>
+            <div class="vault-config-hint" id="vault-config-hint">
+                仓库存放暂时不用的完整模组。游戏只加载 720 个槽位，仓库里的模组不占资源。
+            </div>
+        </div>
+
+        <div class="vault-main">
+            <!-- 左栏：仓库模组 -->
+            <div class="vault-left-pane" id="vault-left-pane">
+                <div class="vault-list-head">
+                    <span class="vault-section-title">仓库 <span id="vault-count" class="vault-count">0</span></span>
+                    <div class="vault-list-actions">
+                        <button class="btn btn-secondary btn-sm" onclick="stashSlotToVault()" title="把已安装槽位的模组移入仓库">📤 移入</button>
+                        <button class="btn btn-secondary btn-sm" onclick="loadVaultMods()" title="刷新仓库">🔄</button>
+                    </div>
+                </div>
+                <input type="text" id="vault-search" class="vault-search" placeholder="搜索仓库模组名称…" oninput="renderVaultList()">
+                <div class="vault-list" id="vault-list">
+                    <div class="vault-empty" id="vault-empty">点击「📂 更换」设置仓库文件夹</div>
+                </div>
+            </div>
+
+            <div class="vault-col-resizer" id="vault-resizer-left" title="拖动调整仓库栏宽度"></div>
+
+            <!-- 中栏：可替换槽位 -->
+            <div class="vault-mid-pane" id="vault-mid-pane">
+                <div class="vault-list-head">
+                    <span class="vault-section-title">替换槽位 <span id="vault-installed-count" class="vault-count">0</span></span>
+                </div>
+                <input type="text" id="vault-slot-search" class="vault-search" placeholder="搜索模组名称 / 槽位号…" oninput="renderVaultSlotGrid()">
+                <div class="vault-slot-filter" id="vault-slot-filter">
+                    <button class="vsf-btn active" data-filter="all" onclick="setVaultSlotFilter('all')">全部</button>
+                    <button class="vsf-btn" data-filter="installed" onclick="setVaultSlotFilter('installed')">已安装</button>
+                    <button class="vsf-btn" data-filter="empty" onclick="setVaultSlotFilter('empty')">空白</button>
+                </div>
+                <div class="vault-slot-grid" id="vault-slot-grid"></div>
+            </div>
+
+            <div class="vault-col-resizer" id="vault-resizer-right" title="拖动调整对比栏宽度"></div>
+
+            <!-- 右栏：对比确认 -->
+            <div class="vault-right-pane" id="vault-right-pane">
+                <div class="vault-list-head">
+                    <span class="vault-section-title">对比确认</span>
+                    <button class="btn btn-secondary btn-sm" onclick="vaultUnstashPrompt(selectedVaultFolder || '')" title="把选中的仓库模组装到一个空槽">装到空槽</button>
+                </div>
+                <div id="vault-detail">
+                    <div class="detail-empty">
+                        <div class="detail-empty-icon">⚖️</div>
+                        <p>左栏选仓库模组，中栏选要替换的槽位</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ Main: Mods tree view (VV_ModManager 移植) ═══ -->
+    <div class="modtree-view" id="modtree-view" style="display:none;">
+        <div class="p-toolbar" id="mt-toolbar">
+            <div class="search-wrap">
+                <span class="icon">🔍</span>
+                <input type="search" id="mt-search" placeholder="搜索 Mods 目录下的模组…" autocomplete="off" oninput="mtFilterChanged()">
+            </div>
+            <div class="seg" id="mt-seg">
+                <button class="on" data-mt-view="all" onclick="mtSetView('all')">全部</button>
+                <button data-mt-view="enabled" onclick="mtSetView('enabled')">已启用</button>
+                <button data-mt-view="disabled" onclick="mtSetView('disabled')">已关闭</button>
+                <button data-mt-view="conflict" onclick="mtSetView('conflict')">仅冲突</button>
+            </div>
+            <div class="filters">
+                <label class="mt-check" title="同时扫描 CostumeCustomizer 槽位（更慢）">
+                    <input type="checkbox" id="mt-include-cc" onchange="mtConflicts = null; mtRenderBanner();"> 含 CC 槽位
+                </label>
+                <button class="btn btn-accent-ghost btn-sm" id="btn-mt-conflicts" onclick="mtDetectConflicts()" title="解析每个 ini 的 hash=，找互相顶替的模组">⚡ 冲突检测</button>
+                <button class="btn btn-secondary btn-sm" onclick="loadModTree(true)" title="重新扫描 Mods 目录">🔄 刷新</button>
+                <span class="result-count" id="mt-count">—</span>
+            </div>
+        </div>
+
+        <div class="mt-main">
+            <div class="mt-tree-pane">
+                <div class="mt-banner-slot" id="mt-banner-slot"></div>
+                <div class="mt-tree" id="mt-tree">
+                    <div class="vault-empty">正在读取 Mods 目录…</div>
+                </div>
+            </div>
+            <div class="layout-resizer" id="mt-resizer" title="拖动调整详情宽度"></div>
+            <aside class="mt-detail-pane" id="mt-detail">
+                <div class="detail-empty">
+                    <div class="detail-empty-icon">🧩</div>
+                    <p>左侧选择一个模组查看详情</p>
+                    <p class="detail-empty-sub">DISABLED 前缀改名即可开关，不动内容</p>
+                </div>
+            </aside>
+        </div>
+    </div>
+    <!-- ═══ 皮肤管理（HI-METAL）═══ -->
+    <div class="skins-view" id="skins-view" style="display:none;">
+        <div class="p-toolbar" id="sk-toolbar">
+            <div class="search-wrap">
+                <span class="icon">🔍</span>
+                <input type="search" id="sk-search" placeholder="搜索角色…" autocomplete="off" oninput="skFilterChanged()">
+            </div>
+            <div class="filters">
+                <button class="btn btn-primary btn-sm" onclick="skOpenCharFolder()" title="打开当前选中角色的文件夹，自己把 .dds 放进去，再点详情栏的「更新 ini」">📂 角色文件夹</button>
+                <button class="btn btn-primary btn-sm" onclick="skRegenAll()" title="按目录现有贴图，一次性重排全部角色的 ini 并同步各自的 readme_info.txt（先预检，确认后才写）">⟳ 全部更新 ini</button>
+                <button class="btn btn-accent-ghost btn-sm" onclick="skGenerate()" title="停用遗留的 SkinSwitch.ini（它跨文件赋值，会被 3Dmigoto 判成上千条 Unrecognised entry），切换改由各角色 ini 自带的 [KeySwitch] 负责">⚙ 清理 SkinSwitch</button>
+                <button class="btn btn-secondary btn-sm" onclick="skHealth()" title="查重复的角色 ini、贴图数不符、日志报错">🩺 体检</button>
+                <button class="btn btn-secondary btn-sm" onclick="skCheckUpdates()" title="对比磁盘与上次扫描">🔍 检查更新</button>
+                <button class="btn btn-secondary btn-sm" onclick="skSync()" title="重新扫描并重新生成 INI">🔁 同步</button>
+                <button class="btn btn-secondary btn-sm" onclick="skLoad(true)" title="重新扫描角色与贴图">🔄 重新扫描</button>
+                <button class="btn btn-ghost btn-sm" onclick="skOpenDir()" title="在资源管理器中打开皮肤目录">📂 目录</button>
+                <button class="btn btn-ghost btn-sm" onclick="skChangeDir()" title="更换皮肤根目录">✏ 换目录</button>
+                <span class="result-count" id="sk-count">—</span>
+            </div>
+        </div>
+
+        <!-- 未配置 -->
+        <div class="sk-setup" id="sk-setup" style="display:none;">
+            <div class="sk-setup-icon">🎨</div>
+            <p class="sk-setup-title">还没设置 HI-METAL 皮肤目录</p>
+            <p class="sk-setup-sub">选皮肤根目录（里面有 Amy / Fiona 这类角色文件夹 + 哈希表.txt）</p>
+            <div class="sk-setup-row">
+                <input type="text" id="sk-dir-input" placeholder="例如 F:\...\Mods\Skins\HI-METAL v4">
+                <button class="btn btn-secondary btn-sm" onclick="skBrowse()">浏览…</button>
+                <button class="btn btn-primary btn-sm" onclick="skSetDir()">使用此目录</button>
+            </div>
+            <div class="sk-setup-hint" id="sk-setup-hint"></div>
+        </div>
+
+        <!-- 体检结果 -->
+        <div class="sk-health" id="sk-health" style="display:none;">
+            <div class="sk-health-head">
+                <span class="sk-health-title">🩺 体检结果</span>
+                <span class="sk-health-sub" id="sk-health-sub"></span>
+                <button class="btn btn-secondary btn-sm" onclick="skFixDuplicates()" id="sk-health-fix" style="display:none;">一键停用重复 ini</button>
+                <button class="btn btn-secondary btn-sm" onclick="skResetUserIni()" id="sk-health-user" style="display:none;">清理 d3dx_user.ini</button>
+                <button class="btn btn-ghost btn-sm" onclick="document.getElementById('sk-health').style.display='none'">✕</button>
+            </div>
+            <div class="sk-health-body" id="sk-health-body"></div>
+        </div>
+
+        <div class="sk-main" id="sk-main">
+            <div class="sk-list-pane">
+                <div class="sk-globalbar">
+                    <span class="sk-globalbar-label">全局切换</span>
+                    <button class="btn btn-secondary btn-sm" onclick="skSwitchAll('prev')">◀ 全部上一个</button>
+                    <button class="btn btn-secondary btn-sm" onclick="skSwitchAll('next')">全部下一个 ▶</button>
+                    <span class="sk-globalbar-hint">游戏内 F5/F6 手动切换不受影响</span>
+                </div>
+                <div class="sk-grid" id="sk-grid">
+                    <div class="vault-empty">正在读取皮肤目录…</div>
+                </div>
+            </div>
+            <aside class="sk-detail-pane" id="sk-detail">
+                <div class="detail-empty">
+                    <div class="detail-empty-icon">🎨</div>
+                    <p>左侧选一个角色，查看它的全部皮肤</p>
+                    <p class="detail-empty-sub">可直接跳到某一张，也能给每张加备注名和截图</p>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+</div>
+
+<!-- Mix-and-Match Panel (floating, slide-in from right) -->
+<div class="mixmatch-panel" id="mixmatch-panel" style="display:none;">
+    <div class="mixmatch-header">
+        <span class="mixmatch-title">🎨 混搭预设</span>
+        <div class="mixmatch-header-actions">
+            <button class="btn btn-primary btn-sm" id="btn-new-mix">+ 新建混搭</button>
+            <button class="mixmatch-close" onclick="toggleMixPanel()">✕</button>
+        </div>
+    </div>
+    <div class="mixmatch-body" id="mixmatch-body">
+        <p style="color:var(--text-muted);text-align:center;padding:20px;">暂无混搭预设，点击「新建混搭」创建</p>
+    </div>
+</div>
+
+<!-- Mix Builder Modal (component-based) -->
+<div class="mix-builder-modal" id="mix-builder-modal" style="display:none;">
+    <div class="mix-builder-content">
+        <div class="mix-builder-header">
+            <span class="mix-builder-title">构建混搭</span>
+            <button class="mix-builder-close" onclick="closeMixBuilder()">✕</button>
+        </div>
+        <div class="mix-builder-body">
+            <div class="mix-builder-form">
+                <div class="mix-form-row">
+                    <input type="text" id="mix-name" placeholder="混搭名称 (如: 夏日混搭)" class="mix-input">
+                    <select id="mix-body-type" class="pill-select" style="flex:0 0 130px;">
+                        <option value="1">Common 体型</option>
+                        <option value="2">Honoka 体型</option>
+                        <option value="3">Marie 体型</option>
+                    </select>
+                </div>
+                <div class="mix-form-row">
+                    <input type="text" id="mix-note" placeholder="备注 (可选)" class="mix-input" style="flex:1;">
+                </div>
+            </div>
+
+            <!-- Quick-add bar: assign current slot to a category -->
+            <div class="mix-quickadd" id="mix-quickadd" style="display:none;">
+                <span class="mix-quickadd-label">快速添加</span>
+                <span class="mix-quickadd-slot" id="mix-quickadd-slot"></span>
+                <select id="mix-quickadd-cat" class="pill-select"></select>
+                <button class="btn btn-primary btn-sm" onclick="quickAddToComponent()">添加到组件</button>
+            </div>
+
+            <div class="mix-components-section">
+                <div class="mix-items-title">服装组件 — 每个组件可选不同模组</div>
+                <div class="mix-components-list" id="mix-components-list"></div>
+            </div>
+
+            <div class="mix-screenshot-section">
+                <div class="mix-items-title">截图参考</div>
+                <div class="mix-screenshot-area" id="mix-screenshot-area">
+                    <div class="mix-screenshot-placeholder" id="mix-screenshot-placeholder">
+                        📷 点击上传游戏截图<br><span>方便查看混搭效果</span>
+                    </div>
+                    <img id="mix-screenshot-preview" style="display:none;" onclick="document.getElementById('mix-screenshot-input').click()">
+                </div>
+                <input type="file" id="mix-screenshot-input" accept="image/*" style="display:none;">
+            </div>
+        </div>
+        <div class="mix-builder-footer">
+            <button class="btn btn-secondary" onclick="closeMixBuilder()">取消</button>
+            <button class="btn btn-primary" id="btn-save-mix">保存混搭</button>
+        </div>
+    </div>
+</div>
+
+<!-- Duplicate Badge (tiny exclamation icon) -->
+<div class="dup-badge-icon" id="dup-badge-icon" style="display:none;" onclick="toggleDupPopover(event)">
+    <span class="dup-badge-exclamation">!</span>
+    <span class="dup-badge-count" id="dup-badge-count"></span>
+</div>
+
+<!-- Duplicate Popover (expands from badge) -->
+<div class="dup-popover" id="dup-popover" style="display:none;">
+    <div class="dup-popover-header">
+        <span class="dup-popover-title">⚠ 重复模组</span>
+        <button class="dup-popover-close" onclick="closeDupPopover()">✕</button>
+    </div>
+    <div class="dup-popover-body" id="dup-popover-body"></div>
+</div>
+
+<!-- Install Modal -->
+<div class="install-modal" id="install-modal" style="display:none;">
+    <div class="install-content">
+        <div class="install-header">
+            <span class="install-title">📦 安装模组</span>
+            <button class="install-close" onclick="closeInstallModal()">✕</button>
+        </div>
+        <div class="install-body">
+            <!-- Step 1: Source selection -->
+            <div class="install-source" id="install-source">
+                <div class="install-tabs">
+                    <button class="install-tab active" id="tab-archive" onclick="switchInstallTab('archive')">压缩文件</button>
+                    <button class="install-tab" id="tab-folder" onclick="switchInstallTab('folder')">文件夹路径</button>
+                </div>
+
+                <!-- Archive upload -->
+                <div class="install-tab-content" id="install-archive-panel">
+                    <div class="install-dropzone" id="install-dropzone">
+                        <div class="dropzone-icon">📁</div>
+                        <p class="dropzone-text">拖放压缩文件到此处，或点击选择</p>
+                        <p class="dropzone-hint">支持 .zip / .7z / .rar 格式</p>
+                        <input type="file" id="install-file-input" accept=".zip,.7z,.rar" style="display:none;">
+                    </div>
+                    <div class="install-native-pick-row">
+                        <button class="btn btn-primary" onclick="pickArchiveFile()">📂 选择压缩包文件…</button>
+                        <span class="install-native-pick-path" id="install-native-path"></span>
+                    </div>
+                </div>
+
+                <!-- Folder path -->
+                <div class="install-tab-content" id="install-folder-panel" style="display:none;">
+                    <div class="install-folder-input-row">
+                        <input type="text" id="install-folder-path" placeholder="输入或粘贴模组文件夹路径，或点右侧按钮选择…" class="install-folder-input">
+                        <button class="btn btn-primary btn-sm" onclick="browseInstallFolder()">📂 选择文件夹…</button>
+                        <button class="btn btn-primary btn-sm" onclick="previewFolder()">预览</button>
+                    </div>
+                    <p class="install-folder-hint">路径应包含 CostumeCustomizerModConfig.xml 的文件夹</p>
+                </div>
+            </div>
+
+            <!-- Step 2: Preview (hidden until source loaded) -->
+            <div class="install-preview" id="install-preview" style="display:none;">
+                <!-- Loading -->
+                <div class="install-loading" id="install-loading" style="display:none;">
+                    <div class="spinner"></div>
+                    <p>正在解析模组...</p>
+                </div>
+
+                <!-- Preview content -->
+                <div class="install-preview-content" id="install-preview-content" style="display:none;">
+                    <!-- Error display -->
+                    <div class="install-error-box" id="install-error-box" style="display:none;"></div>
+
+                    <!-- Mod info -->
+                    <div class="install-mod-info" id="install-mod-info"></div>
+
+                    <!-- Validation -->
+                    <div class="install-validation" id="install-validation"></div>
+
+                    <!-- Preview images -->
+                    <div class="install-images" id="install-images"></div>
+
+                    <!-- File tree -->
+                    <div class="install-filetree-section">
+                        <div class="install-filetree-toggle" onclick="toggleInstallFileTree()">
+                            <span id="install-filetree-arrow">▶</span> 文件结构
+                        </div>
+                        <div class="install-filetree" id="install-filetree" style="display:none;"></div>
+                    </div>
+
+                    <!-- Slot selection -->
+                    <div class="install-slot-section" id="install-slot-section">
+                        <div class="install-slot-title">安装到槽位</div>
+                        <div class="install-slot-row">
+                            <input type="number" id="install-slot-num" min="1" max="720" placeholder="槽位号 (1-720)" class="install-slot-input">
+                            <button class="btn btn-secondary btn-sm" onclick="findEmptySlot()">查找空闲</button>
+                            <button class="btn btn-secondary btn-sm" onclick="checkSlotInfo()">检查槽位</button>
+                        </div>
+                        <div class="install-slot-info" id="install-slot-info"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="install-footer">
+            <button class="btn btn-secondary" onclick="closeInstallModal()">取消</button>
+            <button class="btn btn-primary" id="btn-do-install" onclick="doInstall()" disabled>安装</button>
+        </div>
+    </div>
+</div>
+<!-- Toast container (top-right) -->
+<div id="toast-container"></div>
+
+<!-- Unified confirm dialog -->
+<div class="ui-confirm-backdrop" id="ui-confirm" style="display:none;">
+    <div class="ui-confirm-box" role="dialog" aria-modal="true">
+        <div class="ui-confirm-title" id="ui-confirm-title">确认操作</div>
+        <div class="ui-confirm-msg" id="ui-confirm-msg"></div>
+        <div class="ui-confirm-actions">
+            <button class="btn btn-secondary" id="ui-confirm-cancel">取消</button>
+            <button class="btn btn-primary" id="ui-confirm-ok">确定</button>
+        </div>
+    </div>
+</div>
+
+<script src="/static/js/app.js?v=20261214b"></script>
+<script src="/static/js/skins.js?v=20261214b"></script>
+</body>
+</html>
