@@ -21,7 +21,6 @@ sys.path.insert(0, str(Path(__file__).parent))
 from core.config import ConfigManager
 from core.scanner import CCScanner
 from core.preview import PreviewHandler
-from core.hotswap import HotSwapManager
 from core.presets import PresetManager
 from core.installer import ModInstaller
 from core.vault import VaultManager
@@ -54,7 +53,6 @@ def _no_cache(response):
 config = ConfigManager()
 scanner = CCScanner(config.cc_dir) if config.cc_dir else None
 preview = PreviewHandler(config.cc_dir) if config.cc_dir else None
-hotswap = HotSwapManager(str(config.cc_dir)) if config.cc_dir else None
 presets = PresetManager()
 installer = ModInstaller(str(config.cc_dir)) if config.cc_dir else None
 
@@ -1057,22 +1055,6 @@ def api_presets_screenshot_get(preset_id):
         ".gif": "image/gif", ".webp": "image/webp",
     }
     return send_file(str(path), mimetype=mime_map.get(ext, "image/png"))
-
-
-@app.route("/api/presets/<preset_id>/activate", methods=["POST"])
-def api_presets_activate(preset_id):
-    """Activate a preset via HotSwap key simulation.
-
-    JSON: {clear_first: bool} — whether to clear all categories before activation
-    """
-    if not hotswap:
-        return jsonify({"error": "HotSwap not configured"}), 500
-
-    data = request.json or {}
-    clear_first = data.get("clear_first", True)
-
-    result = presets.activate_preset(preset_id, hotswap, clear_first=clear_first)
-    return jsonify(result)
 
 
 def _is_image(header: bytes) -> bool:

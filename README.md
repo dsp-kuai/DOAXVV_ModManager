@@ -38,7 +38,6 @@
 │   ├── installer.py         # 压缩包/文件夹安装到槽位
 │   ├── presets.py           # 预设管理
 │   ├── vault.py             # Mod 仓库（三步 move 互换与回滚）
-│   ├── hotswap.py           # 3Dmigoto 热切换联动
 │   ├── skins.py             # 皮肤键位生成、按键发送、readme 输出、物理键名翻译
 │   ├── capture.py           # 纯 ctypes 游戏窗口截屏与 PNG 编码（无 Pillow 依赖）
 │   └── i18n.py              # 后端 API 提示信息英文化
