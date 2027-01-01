@@ -11,12 +11,11 @@
 
 | 模块 | 说明 |
 | --- | --- |
-| **槽位管理** | 按用户实际安装情况扫描 CC 槽位，查看/安装/删除/打开文件夹，缩略图预览、查重、路径修复 |
+| **槽位管理** | 按 CC 目录中实际安装的数字槽位动态扫描（无论 240 / 720 / 更多），查看/安装/删除/打开文件夹，缩略图预览、查重、路径修复 |
 | **Mod 仓库** | 仓库与已安装槽位可视化互换（三栏可拖分栏 + 左右大图对比）、装到空槽、移入仓库、一键搬迁仓库到游戏目录外 |
-| **预设** | 保存当前槽位组合，一键切换，可为预设配截图 |
-| **皮肤一键切换** | 为 31 个角色生成组合按键，共 749 张皮肤；支持逐角色切换、全部重置、冲突修复、健康检查、更新检查 |
+| **皮肤一键切换** | 为 31 个角色生成组合按键，共 749 张皮肤；支持逐角色切换、全部重置、冲突修复、健康检查、更新检查；无哈希表时自动从各角色 `ini` 提取并生成 `hash_table.json` |
 | **皮肤预览图** | 每张皮肤可截取游戏窗口并框选取图（D3D11 交换链纯色自动兜底），也可手动选本地图片 |
-| **界面语言** | 顶栏 🌐 按钮一键切换简体中文 / English，选择保存在本地；后端 API 提示信息同步翻译 |
+| **界面语言** | 顶栏 🌐 按钮一键切换简体中文 / English；首次启动默认中文，切换后写入 `%APPDATA%\DOAXVV_ModManager\lang.json`，后续启动沿用上次选择；后端 API 提示信息同步翻译 |
 
 ---
 
@@ -33,7 +32,8 @@
 ├── app_icon.ico             # 窗口 / 发行包图标
 ├── core/
 │   ├── config.py            # CC 目录检测与 settings.json 读写
-│   ├── scanner.py           # 槽位扫描与统计
+│   ├── costumedb.py         # 官方服装数据库
+│   ├── scanner.py           # 槽位动态扫描与统计
 │   ├── preview.py           # 缩略图/预览图解析（槽位与仓库目录）
 │   ├── installer.py         # 压缩包/文件夹安装到槽位
 │   ├── vault.py             # Mod 仓库（三步 move 互换与回滚）
@@ -72,11 +72,11 @@ pip install pyinstaller
 pyinstaller DOAXVV_ModManager.spec
 ```
 
-产物在 `dist/DOAXVV_ModManager.exe`（onefile，约 22 MB，无需安装 Python 即可运行）。
-`spec` 中的 `hiddenimports=['core.capture']` 不可删除，否则截屏功能在发行包中找不到模块。
+产物在 `dist/DOAXVV_ModManager.exe`（onefile，约 26 MB，无需安装 Python 即可运行）。
+`spec` 中的 `hiddenimports=['core.capture', 'core.i18n']` 不可删除，否则截屏功能或后端英文提示在发行包中找不到模块。
 `datas` 需包含 `templates`、`static`、`data/official` 三项。
 
-最新发行包见本仓库 **Releases**：`DOAXVV_ModManager_20270102-P8.zip`（含 `DOAXVV_ModManager_20270102-P8.exe` 与本文档）。
+最新发行包见本仓库 **Releases**：`DOAXVV_ModManager_20270102-P11.zip`（含 `DOAXVV_ModManager_20270102-P11.exe` 与本文档）。
 
 ---
 
