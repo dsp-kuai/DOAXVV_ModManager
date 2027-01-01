@@ -18,6 +18,7 @@
 | **皮肤预览图** | 每张皮肤可截取游戏窗口并框选取图（D3D11 交换链纯色自动兜底），也可手动选本地图片 |
 | **Mod 树 / 冲突** | 查看 mod 文件树、开启/禁用与冲突检测 |
 | **热切换** | 与 3Dmigoto `[KeySwitch]` 联动，支持激活、还原、幻影键位重映射 |
+| **界面语言** | 顶栏 🌐 按钮一键切换简体中文 / English，选择保存在本地；后端 API 提示信息同步翻译 |
 
 ---
 
@@ -42,10 +43,11 @@
 │   ├── modtree.py           # Mod 文件树与冲突分析
 │   ├── hotswap.py           # 3Dmigoto 热切换联动
 │   ├── skins.py             # 皮肤键位生成、按键发送、readme 输出、物理键名翻译
-│   └── capture.py           # 纯 ctypes 游戏窗口截屏与 PNG 编码（无 Pillow 依赖）
+│   ├── capture.py           # 纯 ctypes 游戏窗口截屏与 PNG 编码（无 Pillow 依赖）
+│   └── i18n.py              # 后端 API 提示信息英文化
 ├── static/
 │   ├── css/style.css
-│   └── js/{app,skins,...}.js
+│   └── js/{app,skins,i18n,...}.js   # i18n.js 为中/英语言包与切换逻辑
 ├── templates/index.html     # 单页界面
 ├── data/official/           # 官方服装数据库与预览图
 └── presets_data/            # 预设数据目录

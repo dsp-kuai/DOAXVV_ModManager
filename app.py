@@ -27,6 +27,7 @@ from core.installer import ModInstaller
 from core.vault import VaultManager
 from core.modtree import ModTreeManager
 from core.skins import SkinManager, normalize_char_name
+from core.i18n import localize_json_response
 
 # Resource base: normal source dir, or PyInstaller onefile extraction dir
 if getattr(sys, "frozen", False):
@@ -48,7 +49,7 @@ def _no_cache(response):
     response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
     response.headers["Pragma"] = "no-cache"
     response.headers["Expires"] = "0"
-    return response
+    return localize_json_response(response)
 
 # ── Initialize managers ──────────────────────────────────────────
 config = ConfigManager()

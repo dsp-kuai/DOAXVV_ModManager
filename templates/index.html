@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DOAXVV CC Mod Manager</title>
-    <link rel="stylesheet" href="/static/css/style.css?v=20261214b">
+    <link rel="stylesheet" href="/static/css/style.css?v=20270102">
 </head>
 <body>
 <div id="app">
     <!-- ═══ Header ═══ -->
     <header class="app-header">
         <div class="p-brand">
-            <h3><span class="logo"></span>DOAXVV CC Mod Manager <span class="build-tag" title="界面版本">v20261213V</span></h3>
+            <h3><span class="logo"></span>DOAXVV CC Mod Manager <span class="build-tag" title="界面版本">v20270102</span></h3>
             <span class="path" id="cc-path">{{ cc_dir }}</span>
         </div>
         <div class="p-stats" id="header-stats">
@@ -30,6 +30,7 @@
                 </div>
                 <div class="dropdown-menu" id="hs-menu" style="display:none;"></div>
             </div>
+            <button class="btn btn-icon lang-btn" id="btn-lang" title="Switch to English" onclick="toggleLang()">🌐 <span id="lang-label">EN</span></button>
             <button class="btn btn-accent-ghost" id="btn-mixmatch" title="打开混搭预设面板">🎨 混搭</button>
             <button class="btn btn-accent-ghost" id="btn-vault" title="打开离线仓库（互换/存放暂时不用的模组）">🗄️ 仓库</button>
             <button class="btn btn-primary" id="btn-install" title="安装新模组到槽位">📦 安装模组</button>
@@ -474,7 +475,8 @@
     </div>
 </div>
 
-<script src="/static/js/app.js?v=20261214b"></script>
-<script src="/static/js/skins.js?v=20261214b"></script>
+<script src="/static/js/app.js?v=20270102"></script>
+<script src="/static/js/skins.js?v=20270102"></script>
+<script src="/static/js/i18n.js?v=20270102"></script>
 </body>
 </html>
